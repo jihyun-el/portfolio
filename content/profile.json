@@ -30,6 +30,7 @@
       { "title": "단국대학교 스페인어학과 학사", "from": "2016-03", "to": "2022-08" }
     ],
     "certs": [
+      { "name": "정보처리기사", "issuer": "한국산업인력공단", "date": "2026-12" },
       { "name": "삼성 SW 역량테스트", "grade": "A+", "issuer": "삼성", "date": "2026-11" },
       { "name": "OPIc", "grade": "IH", "issuer": "ACTFL", "date": "2026-09" },
       { "name": "컴퓨터활용능력", "grade": "1급", "issuer": "대한상공회의소", "date": "2021-08" }
