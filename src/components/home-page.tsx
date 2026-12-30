@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { contracts, getWriting, metrics, miniProjects, profile, projects, sitePath, stack } from "@/lib/content";
 import { getDetail } from "@/lib/details";
 import { caseViews, metricView } from "@/lib/showcase";
@@ -12,6 +12,7 @@ import { SignalChainSection } from "@/components/signal-chain-section";
 import { DrawerHost, type DrawerPanel } from "@/components/drawer";
 import { Markdown } from "@/components/markdown";
 import { DetailPanel } from "@/components/detail-panel";
+import { MaskCase, MaskThreshold } from "@/components/mask-threshold";
 import { MirrorPoseFigure, MirrorVanishing } from "@/components/mirror-pose-figure";
 import { FutureReach } from "@/components/future-reach";
 import { ModelDistill, PaymentFlow, StrokeMerge, ThreePositions } from "@/components/detail-figures";
@@ -60,6 +61,13 @@ export function HomePage({ role, at }: { role: string; at: string }) {
   };
   // The home is one viewport. A project's detail and supporting material replace its right pane. A detail is the
   // text in content/details: the product's own, one per part, one for a project without parts, one per mini project.
+  // Each mini project's own pictures. The detail opens under the one that says what the project is, across the pane: why
+  // the masking model was needed and what it changed, the mirror's reconstruction the reader can turn. The rest stand
+  // with the unit or under the card they belong to.
+  const miniPictures: Record<string, Pick<ComponentProps<typeof DetailPanel>, "kind" | "top" | "intros" | "unitFigures">> = {
+    "desk-assistant": { kind: "mini-mask", top: <MaskCase />, unitFigures: { "mask-unit-threshold": <MaskThreshold /> } },
+    "mirror-pose": { kind: "mini", top: <MirrorPoseFigure />, intros: { "mirror-single-camera-stereo": <MirrorIdeaSteps />, "mirror-vanishing-relation": <MirrorVanishing /> } },
+  };
   const routes: Record<string, string> = { "classicmate#io-contract": "classicmate/engine" };
   const panels: DrawerPanel[] = [
     ...projects.flatMap((project): DrawerPanel[] => {
@@ -80,15 +88,12 @@ export function HomePage({ role, at }: { role: string; at: string }) {
     ...writing.map((post): DrawerPanel => ({ key: `writing/${post.slug}`, group: "writing", kicker: "트러블슈팅", title: post.title, body: <Markdown>{post.body}</Markdown> })),
     ...miniProjects.map((item): DrawerPanel => {
       const detail = getDetail(`mini-${item.id}`);
-      // The mini project's own pictures: the reconstruction the reader can turn is what the project is, so the detail
-      // opens under it across the pane; how the idea came and the mirror's relation each stand under their card's line.
-      return { key: `mini/${item.id}`, group: "mini", kicker: `미니 프로젝트 · ${miniTag(item)}`, title: detail.title, body: <DetailPanel detail={detail} name="미니 프로젝트" kind="mini" assets={assets} top={<MirrorPoseFigure />}
-        intros={{ "mirror-single-camera-stereo": <MirrorIdeaSteps />, "mirror-vanishing-relation": <MirrorVanishing /> }} /> };
+      return { key: `mini/${item.id}`, group: "mini", kicker: `미니 프로젝트 · ${miniTag(item)}`, title: detail.title, body: <DetailPanel detail={detail} name="미니 프로젝트" assets={assets} {...miniPictures[item.id]} /> };
     }),
     { key: "card", group: "profile", kicker: profile.name, title: "프로필", body: <Resume /> },
     { key: "skills", group: "profile", kicker: profile.name, title: "기술 스택", body: <StackSection units={parts} /> },
     { key: "writing", group: "records", kicker: "글과 기록", title: "트러블슈팅", body: <div className="screen-writing">{writing.filter((post) => post.onHome).map((post) => <article key={post.slug}>
-      <h3><Link href={`/writing/${post.slug}/`}>{post.title}</Link></h3><p>{post.excerpt}</p><Link className="read" href={`/writing/${post.slug}/`}>글 읽기 →</Link>
+      <h3><Link href={`/writing/${post.slug}/`}>{post.title}</Link></h3><p>{post.excerpt}</p><Link className="read" href={`/writing/${post.slug}/`}>글 읽기<i aria-hidden="true">→</i></Link>
     </article>)}</div> },
     { key: "commits", group: "records", kicker: "글과 기록", title: "개발 기록", body: <><CommitActivity /><CommitTimeline /></> },
     { key: "contact", group: "contact", kicker: profile.name, title: "연락", body: <div className="links">{profile.links.map((link) => <a href={link.url} key={link.url}>{link.label} ↗</a>)}</div> },

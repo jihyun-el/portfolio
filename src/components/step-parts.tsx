@@ -39,6 +39,8 @@ const Facts = createContext<{ author?: string; act?: string; by?: string; mark?:
 // line of its own and each phrase is kept whole where it fits, so a line breaks only between phrases, never inside one;
 // set as one row of a list (`phrase`), it stays one line. Either way a dot stays at the end of the phrase before it.
 export const phrase = (line: string) => line.replace(/ ([·→]) /g, " $1 ");
+// A name too long for its row breaks after a dot, never inside a phrase.
+const whole = (name: string) => name.split(" · ").map((part) => part.replace(/ /g, "\u00a0")).join("\u00a0· ");
 const WHOLE: CSSProperties = { display: "inline-block" };
 export const heading = (line: string): ReactNode => line.split(" → ").map((part, i) => <Fragment key={i}>
   {i > 0 && <br />}
@@ -56,9 +58,9 @@ export const heading = (line: string): ReactNode => line.split(" → ").map((par
 export type Reason = string | [string, string];
 export function Say({ kind, name, by, line, verdict, cut, more }: { kind: string; name: string; by?: string; line: string; verdict?: ReactNode; cut?: boolean; more: Reason[] }) {
   const [open, setOpen] = useState(true), shown = useContext(Shown), facts = useContext(Facts);
-  const ran = by ?? facts.by, who = facts.author && ran ? `${facts.author} ${facts.act ?? "수립"} · ${ran}` : ran, said = verdict ?? facts.verdict, struck = cut ?? facts.cut;
+  const ran = by ?? facts.by, who = facts.author && ran ? `${facts.author} ${facts.act ?? "수립"} · ${ran.replace(`${facts.author} `, "")}` : ran, said = verdict ?? facts.verdict, struck = cut ?? facts.cut;
   return <div className="vp-say">
-    <p className="vp-count"><b>{kind}</b><span>{name}</span>{who && <em>{who}</em>}{shown && <StepGo {...shown} />}</p>
+    <p className="vp-count"><b>{kind}</b><span>{whole(name)}</span>{who && <em>{who}</em>}{shown && <StepGo {...shown} />}</p>
     <h4>{heading(line)}</h4>
     {said !== undefined && <p className="vp-result" data-cut={struck ? "" : undefined}><b className="num">{facts.mark && <i>{facts.mark}</i>}{said}</b></p>}
     <button type="button" className="vp-why" aria-expanded={open} onClick={() => setOpen(!open)}>근거</button>
@@ -68,8 +70,9 @@ export function Say({ kind, name, by, line, verdict, cut, more }: { kind: string
 
 // A screen may keep each step's facts with the step: who set it (author, and what they did: act, 수립 unless said) and who ran it, its
 // verdict and the word stamped with it, and whether it was rejected. They stand on the step's words and again on its tab, so the tab
-// row reads as the ledger of the run. `group` names the chapter a step opens; it stands over that step's tab.
-export type StepPart<P> = { name: string; Part: (props: P & { open: (part: number) => void }) => ReactNode; author?: string; act?: string; by?: string; mark?: string; verdict?: (props: P) => ReactNode; cut?: boolean; group?: string };
+// row reads as the ledger of the run. `group` names the chapter a step opens; it stands over that step's tab. `tab` is the verdict
+// in fewer letters, for a tab too narrow for it.
+export type StepPart<P> = { name: string; Part: (props: P & { open: (part: number) => void }) => ReactNode; author?: string; act?: string; by?: string; mark?: string; verdict?: (props: P) => ReactNode; tab?: ReactNode; cut?: boolean; group?: string };
 
 // `scene` names the screen, so a detail that opens over it knows which step was showing; with `project`, the address
 // of that detail, every step carries the link into its text.
@@ -134,7 +137,7 @@ export function StepParts<P extends object>({ parts, props, label, scene, projec
         <span className="num">{pad(i)}</span><span className="vp-tab-name">{item.name}</span>
         {ledger && <span className="vp-tab-row">
           {fact.by ? <span className="vp-tab-by" data-lead={fact.by.startsWith("팀장") ? "" : undefined}>{fact.by}</span> : <span />}
-          {fact.verdict !== undefined && <b className="vp-tab-verdict num" data-cut={fact.cut ? "" : undefined}>{fact.mark && <i>{fact.mark}</i>}{fact.verdict}</b>}
+          {fact.verdict !== undefined && <b className="vp-tab-verdict num" data-cut={fact.cut ? "" : undefined}>{fact.mark && <i>{fact.mark}</i>}{item.tab ?? fact.verdict}</b>}
         </span>}
       </button></li>; })}</ol>
       {nextFoot}

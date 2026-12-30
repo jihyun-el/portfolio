@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 1,
+  "id": "mini-desk-assistant",
+  "projectId": "desk-assistant",
+  "title": "DeskAssistant: 외부 모델로 나가는 글에서 개인정보를 가리는 모델",
+  "sentence": "컴퓨터의 글을 검색해 외부 모델에 묻는 앱에서, 찾은 글이 나가기 전에 개인정보를 찾는 모델을 학습해 넣었다. 찾은 이름은 지우지 않고 ‘인물_A’처럼 하나의 가명으로 모은다. 규칙만으로는 95개 중 82개가 나가던 시험 문서에서 0개가 됐다.",
+  "period": "2026.12.03 ~ 12.10 · Build with Qwen: AutoRAG Hackathon 2026 · 4인 팀",
+  "scope": {
+    "direct": [
+      "마스킹 모델의 학습 데이터, 모델 선택, 판정 기준을 설계하고 평가했다. 모델을 PC의 CPU에서 실행하는 형태로 변환해, 외부 모델을 호출하기 직전 단계에 연결했다.",
+      "학습 · 측정 코드는 AI 코딩 에이전트와 구현하고, 결과는 정해 둔 손해 기준으로 판정했다.",
+      "검색에는 최신판만 두고 바뀐 이력은 따로 꺼내 붙이는 기억 저장 구조를 설계해 팀에 발표했다."
+    ],
+    "team": [
+      "팀원 3명이 기억 저장 구조의 구현, 문서 검색과 서버, 최종 데스크톱 앱, 평가 문서를 맡았다."
+    ],
+    "borrowed": [
+      "문서 검색은 AutoRAG Agent, 답과 판정은 Qwen API를 사용했다. 마스킹 모델은 사전학습 모델 A.X-Encoder-base와 공개 데이터 KDPII(대화) · KLUE-NER(뉴스)로 학습했다."
+    ]
+  },
+  "stack": [
+    {
+      "technology": "PyTorch · Transformers",
+      "use": "개인정보 29종의 위치를 찾는 토큰 분류 모델의 학습과 후보 비교"
+    },
+    {
+      "technology": "ONNX Runtime",
+      "use": "8비트로 양자화한 모델의 CPU 실행"
+    }
+  ],
+  "resultMetricIds": [],
+  "metrics": [
+    {
+      "id": "da-metric-leak",
+      "label": "가린 글에 그대로 남은 개인정보",
+      "values": [
+        {
+          "label": "형식 규칙만",
+          "value": 82,
+          "unit": "개"
+        },
+        {
+          "label": "학습한 모델",
+          "value": 0,
+          "unit": "개"
+        }
+      ],
+      "method": "평가를 맡은 팀원이 자신의 시험 문서로 실행했다. 가려야 할 말이 가린 글에 그대로 남으면 하나로 셌다. 모델은 ONNX로 변환하기 전, 기준 점수 0.01이다.",
+      "scope": "시험 문서 3건 · 3,072자 · 가려야 할 95개(이름 66 · 회사 12 · 연락처 8 · 그 밖 9) · 잘못 가림은 둘 다 0개.",
+      "measuredAt": {
+        "from": "2026-12-08",
+        "to": "2026-12-08",
+        "precision": "day"
+      },
+      "sources": [
+        "da-s09"
+      ]
+    },
+    {
+      "id": "da-metric-backbone",
+      "label": "사람 이름을 정확한 위치로 찾은 F1 (대화 검증)",
+      "values": [
+        {
+          "label": "pii-redactor-small",
+          "value": 0.666,
+          "unit": ""
+        },
+        {
+          "label": "klue/roberta-small",
+          "value": 0.813,
+          "unit": ""
+        },
+        {
+          "label": "A.X-Encoder-base",
+          "value": 0.864,
+          "unit": ""
+        }
+      ],
+      "method": "세 후보를 같은 공개 문장 61,117개로 1에폭씩 학습하고 같은 문장으로 비교했다.",
+      "scope": "KDPII 검증 5,011문장 · 시드 하나.",
+      "measuredAt": {
+        "from": "2026-12-06",
+        "to": "2026-12-06",
+        "precision": "day"
+      },
+      "sources": [
+        "da-s02"
+      ]
+    },
+    {
+      "id": "da-metric-synth",
+      "label": "업무 문체 검증의 잘못 가림",
+      "values": [
+        {
+          "label": "합성 문장 추가 전",
+          "value": 118,
+          "unit": "개"
+        },
+        {
+          "label": "합성 문장 추가 후",
+          "value": 24,
+          "unit": "개"
+        }
+      ],
+      "method": "3에폭을 학습한 두 모델을 같은 문장으로 비교했다. 검증 문장은 학습용 합성 문장과 생성 모델 · 문장 틀 · 채운 값이 다르다.",
+      "scope": "업무 문체 검증 358문장 · 시드 하나.",
+      "measuredAt": {
+        "from": "2026-12-06",
+        "to": "2026-12-07",
+        "precision": "day"
+      },
+      "sources": [
+        "da-s03"
+      ]
+    },
+    {
+      "id": "da-metric-threshold",
+      "label": "기준 점수에 따른 놓침과 잘못 가림",
+      "values": [
+        {
+          "label": "놓침 · 기준 0.50",
+          "value": 41,
+          "unit": "개"
+        },
+        {
+          "label": "놓침 · 기준 0.01",
+          "value": 16,
+          "unit": "개"
+        },
+        {
+          "label": "잘못 가림 · 기준 0.50",
+          "value": 31,
+          "unit": "개"
+        },
+        {
+          "label": "잘못 가림 · 기준 0.01",
+          "value": 118,
+          "unit": "개"
+        }
+      ],
+      "method": "가린 자리와 한 글자도 겹치지 않은 정답을 놓침, 정답과 겹치지 않은 가린 자리를 잘못 가림으로 셌다.",
+      "scope": "KDPII 대화를 이어 붙인 문서 131개 · 가려야 할 1,215개 · 앱에 넣은 8비트 모델 · 자체 검증.",
+      "measuredAt": {
+        "from": "2026-12-09",
+        "to": "2026-12-09",
+        "precision": "day"
+      },
+      "sources": [
+        "da-s04"
+      ]
+    },
+    {
+      "id": "da-metric-runtime",
+      "label": "모델 불러오기",
+      "values": [
+        {
+          "label": "PyTorch",
+          "value": 5,
+          "unit": "초"
+        },
+        {
+          "label": "ONNX Runtime",
+          "value": 0.3,
+          "unit": "초"
+        }
+      ],
+      "method": "같은 모델을 두 형태로 실행했다. PyTorch는 약 5초다.",
+      "scope": "노트북 CPU(i7-13800H) · 4스레드 · 전원 연결.",
+      "measuredAt": {
+        "from": "2026-12-09",
+        "to": "2026-12-09",
+        "precision": "day"
+      },
+      "sources": [
+        "da-s05"
+      ]
+    }
+  ],
+  "steps": [],
+  "cards": [
+    {
+      "id": "mask-local-model",
+      "step": "전체",
+      "stepName": "전체",
+      "structurePlacement": "before",
+      "structureOrder": 0,
+      "date": {
+        "from": "2026-12-06",
+        "to": "2026-12-06",
+        "precision": "day"
+      },
+      "developmentTieOrder": 0,
+      "lead": {
+        "structure": "가리는 방법: 형식 규칙 · 외부 모델 → PC 안에서 실행되는 모델",
+        "development": "2026.12.06 — 가리는 방법: 형식 규칙 · 외부 모델 → PC 안에서 실행되는 모델"
+      },
+      "problem": "AutoRAG Agent와 그 데스크톱 앱 Dazzi는 문서 · 메신저 · 메일 · AI 대화 기록을 한 번에 검색해 출처와 함께 답하는 간편한 도구다. 검색 색인은 PC에 남지만, 답을 만들 때는 찾은 구절이 외부 모델의 컨텍스트로 나간다. 컴퓨터 전체를 검색하므로 그 구절에는 다른 사람의 이름 · 연락처와 비밀번호가 원문 그대로 섞인다. 팀은 해커톤에서 이 지점에 집중했다.",
+      "cause": "전화번호와 이메일은 형식이 정해져 있어 규칙으로 찾을 수 있다. 이름과 회사는 형식이 없다. ‘보라가 왔다’의 보라가 사람인지 색인지는 문맥을 봐야 안다.",
+      "decision": "문맥으로 개인정보를 찾는 모델을 학습하고, PC 밖으로 글이 나가기 전에 PC 안에서 실행한다. 찾은 말은 지우지 않고 가명으로 바꾼다. 같은 이름은 어느 글에서나 같은 ‘인물_A’가 되어, 이름은 숨기고 누가 무엇을 했는지는 외부 모델이 읽을 수 있게 남긴다. 가명을 붙이는 일은 모델이 아니라 대응표가 맡고, 답이 돌아오면 PC에서 원래 이름으로 되돌린다.",
+      "alternatives": [
+        {
+          "approach": "형식 규칙만으로 가리기",
+          "reason": "팀원의 시험 문서에서 가려야 할 95개 중 82개가 그대로 남았다. 이름 66개와 회사 12개는 하나도 찾지 못했다.",
+          "disposition": "tested-rejected"
+        },
+        {
+          "approach": "외부 모델에 판단을 맡기기",
+          "reason": "판단을 받으려면 이름을 보내야 하므로, 묻는 것 자체가 유출이다.",
+          "disposition": "considered-rejected"
+        },
+        {
+          "approach": "공개된 개인정보 모델을 학습 없이 사용",
+          "reason": "한국어 대화의 사람 이름 F1이 0.369였다.",
+          "disposition": "tested-rejected"
+        }
+      ],
+      "result": {
+        "summary": "같은 시험 문서에서 그대로 남은 개인정보가 82개에서 0개가 됐고, 잘못 가린 것도 없었다.",
+        "atDecision": null,
+        "current": null,
+        "metricIds": [
+          "da-metric-leak"
+        ]
+      },
+      "borrowed": {
+        "summary": "검색은 AutoRAG Agent를 그대로 사용했다. 변경점은 찾은 구절이 외부 모델로 나가기 직전에 PC 안의 마스킹 모델을 거치게 한 것이다.",
+        "links": [
+          {
+            "label": "AutoRAG Agent — GitHub",
+            "href": "https://github.com/Marker-Inc-Korea/AutoRAG",
+            "purpose": "PC의 문서와 대화 기록을 색인하고 검색하는 오픈소스"
+          },
+          {
+            "label": "Dazzi",
+            "href": "https://dazziapp.com/",
+            "purpose": "AutoRAG의 데스크톱 앱. 질문과 찾은 구절만 외부 모델로 보내는 구조"
+          }
+        ]
+      },
+      "links": [],
+      "sources": [
+        "da-s09",
+        "da-s02",
+        "da-s10",
+        "da-s11"
+      ],
+      "focus": null,
+      "figure": null
+    },
+    {
+      "id": "mask-backbone",
+      "step": "전체",
+      "stepName": "전체",
+      "structurePlacement": "before",
+      "structureOrder": 1,
+      "date": {
+        "from": "2026-12-06",
+        "to": "2026-12-06",
+        "precision": "day"
+      },
+      "developmentTieOrder": 1,
+      "lead": {
+        "structure": "모델 선택: 세 후보를 같은 문장으로 학습해 비교 → A.X-Encoder-base",
+        "development": "2026.12.06 — 모델 선택: 세 후보를 같은 문장으로 학습해 비교 → A.X-Encoder-base"
+      },
+      "problem": "글에서 개인정보의 위치를 찾는 한국어 모델이 필요했다. 공개된 후보마다 점수를 보고하지만 시험 문장과 지표가 서로 달라, 적힌 점수로는 고를 수 없다.",
+      "cause": "같은 문장으로 학습하고 같은 문장으로 재야 비교할 수 있다. 한국어는 이름 뒤에 조사가 붙으므로, 토큰이 이름 끝에서 나뉘는지도 먼저 확인했다. 지어낸 이름 1,500개에 조사 22종을 붙여 보니 세 후보 모두 97.9~99.3%가 이름 끝에서 나뉘어, 이 점은 후보를 가르지 않았다.",
+      "decision": "개인정보를 미리 학습한 pii-redactor-small, 가장 빠른 klue/roberta-small, 정확도의 상한을 보려고 넣은 A.X-Encoder-base를 공개 문장 61,117개로 1에폭씩 학습했다. 사람 이름 F1이 대화와 뉴스에서 모두 가장 높은 A.X-Encoder-base를 선택했다.",
+      "alternatives": [
+        {
+          "approach": "개인정보를 미리 학습한 pii-redactor-small",
+          "reason": "미리 배운 이점이 한국어로 이어지지 않았다. 대화의 사람 이름 F1이 0.666으로 세 후보 중 가장 낮았다.",
+          "disposition": "tested-rejected"
+        },
+        {
+          "approach": "가장 빠른 klue/roberta-small",
+          "reason": "대화의 사람 이름 F1이 0.813으로 A.X-Encoder-base의 0.864보다 낮아, 속도가 부족할 때의 예비로 두었다.",
+          "disposition": "tested-rejected"
+        }
+      ],
+      "result": {
+        "summary": "사람 이름 F1이 대화 0.864, 뉴스 0.906인 A.X-Encoder-base로 정하고, 개인정보 29종의 위치를 찾도록 학습했다.",
+        "atDecision": null,
+        "current": null,
+        "metricIds": [
+          "da-metric-backbone"
+        ]
+      },
+      "borrowed": null,
+      "sources": [
+        "da-s01",
+        "da-s02"
+      ],
+      "links": [],
+      "focus": null,
+      "figure": null
+    },
+    {
+      "id": "mask-synthetic",
+      "step": "전체",
+      "stepName": "전체",
+      "structurePlacement": "before",
+      "structureOrder": 2,
+      "date": {
+        "from": "2026-12-06",
+        "to": "2026-12-07",
+        "precision": "day"
+      },
+      "developmentTieOrder": 2,
+      "lead": {
+        "structure": "학습 데이터: 공개 데이터에 없는 유형을 합성 문장으로 추가",
+        "development": "2026.12.06–07 — 학습 데이터: 공개 데이터에 없는 유형을 합성 문장으로 추가"
+      },
+      "problem": "공개 데이터와 업무 문서로 학습한 첫 모델은 상세 주소를 하나로 찾지 못했다. 업무 문체 검증에서 잘못 가린 118개 중 72개가 ‘서울특별시’, ‘고양시’ 같은 지명 조각이었다.",
+      "cause": "공개 데이터에는 상세 주소 · 우편번호 · 비밀번호 유형이 없다. 모델은 배운 유형인 지명만 찾았고, 지명은 가리지 않는 유형이라 그대로 쓰면 상세 주소가 외부로 나간다. 업무 문서에는 실명이 들어 있어 원문을 학습에 쓸 수도 없다.",
+      "decision": "언어 모델로 빈칸이 있는 문장 틀 2,690개를 만들고, 지어낸 값을 채운 9,683문장을 더했다. 상세 주소 636 · 우편번호 288 · 비밀번호 456문장이 들어 있다. 업무 문서 17,960문장은 실명 · 이메일 · 계정을 가짜 값으로 바꾼 뒤에 사용했다. 학습 중에는 에폭마다 절반의 확률로 이름을 길이와 받침이 같은 다른 이름으로 바꿔, 이름을 외우는 대신 문맥으로 찾게 했다.",
+      "alternatives": [],
+      "result": {
+        "summary": "상세 주소를 지명 조각으로 나누던 문제가 사라져, 업무 문체 검증의 잘못 가림이 118개에서 24개로 줄었다. 대화와 뉴스의 정확 F1은 0.889 → 0.888, 0.855 → 0.854로 유지됐다.",
+        "atDecision": null,
+        "current": null,
+        "metricIds": [
+          "da-metric-synth"
+        ]
+      },
+      "borrowed": {
+        "summary": "대화 데이터는 KDPII, 이름을 다른 값으로 바꿔 학습 문장을 만드는 방식은 Thunder-DeID(Hahm 외, 2025)를 참조했다. 변경점은 이름의 길이와 받침을 유지해 뒤에 붙은 조사가 어긋나지 않게 한 것이다.",
+        "links": [
+          {
+            "label": "KDPII — 연세대 외, 2024 (Zenodo, CC BY 4.0)",
+            "href": "https://doi.org/10.5281/zenodo.10968609",
+            "purpose": "개인정보 위치가 표시된 한국어 대화 데이터"
+          },
+          {
+            "label": "Hahm 외, 2025 — Thunder-DeID (arXiv:2506.15266)",
+            "href": "https://arxiv.org/abs/2506.15266",
+            "purpose": "한국어 문서의 비식별화 학습 데이터 구성"
+          }
+        ]
+      },
+      "sources": [
+        "da-s01",
+        "da-s03"
+      ],
+      "links": [],
+      "focus": null,
+      "figure": null
+    },
+    {
+      "id": "mask-threshold",
+      "step": "전체",
+      "stepName": "전체",
+      "structurePlacement": "before",
+      "structureOrder": 3,
+      "date": {
+        "from": "2026-12-07",
+        "to": "2026-12-09",
+        "precision": "day"
+      },
+      "developmentTieOrder": 3,
+      "lead": {
+        "structure": "판정 기준: 놓침 하나 = 잘못 가림 열 개 → 기준 점수 0.01",
+        "development": "2026.12.07–09 — 판정 기준: 놓침 하나 = 잘못 가림 열 개 → 기준 점수 0.01"
+      },
+      "core": true,
+      "problem": "모델은 말마다 개인정보일 점수를 낸다. 몇 점부터 가릴지는 따로 정해야 한다. 기준을 0.5로 두면 가려야 할 1,215개 중 41개가 그대로 외부 모델로 나간다.",
+      "cause": "기준을 낮추면 놓침이 줄고 잘못 가림이 늘어난다. 두 실수의 무게는 다르다. 외부로 나간 개인정보는 되돌릴 수 없지만, 잘못 가린 말은 사람이 확인하고 풀면 된다.",
+      "decision": "놓침 하나를 잘못 가림 열 개와 같은 손해로 정하고, 기준 점수 24개를 하나씩 적용해 손해의 합을 비교했다. 보정 문서에서는 0.03, 대화 문서에서는 0.01의 손해가 가장 작았다. 0.03은 새어 나간 개인정보가 정해 둔 한도를 넘어 0.01로 결정했다. 0.65 미만은 가린 채 사람에게 확인을 받고, 정부 부처나 공개 기업처럼 가릴 필요가 없는 이름은 허용 목록으로 통과시킨다.",
+      "alternatives": [
+        {
+          "approach": "기준 점수 0.03",
+          "reason": "보정 문서의 손해는 가장 작았지만, 가린 글에 남은 개인정보가 변환 전 모델보다 대화에서 19개 → 28개, 뉴스에서 330개 → 375개로 늘어 정해 둔 한도 10%를 넘었다.",
+          "disposition": "tested-rejected"
+        },
+        {
+          "approach": "점수가 낮은 한 글자 조각은 가리지 않기",
+          "reason": "대화에서 잘못 가림이 21개 줄고 놓침이 4개 늘었다. 놓침 하나를 열 개로 계산하면 손해가 더 크다.",
+          "disposition": "tested-rejected"
+        },
+        {
+          "approach": "학습의 손실 함수에서 놓침에 가중치 주기",
+          "reason": "모델이 내는 점수 자체가 왜곡되어, 사람에게 확인받을 구간을 정할 수 없다.",
+          "disposition": "considered-rejected"
+        }
+      ],
+      "result": {
+        "summary": "기준 0.5와 비교해 놓침이 41개에서 16개로 줄었다. 잘못 가림은 31개에서 118개로 늘었고, 점수가 낮은 것은 사람이 확인하고 푼다.",
+        "atDecision": null,
+        "current": null,
+        "metricIds": [
+          "da-metric-threshold"
+        ]
+      },
+      "borrowed": null,
+      "sources": [
+        "da-s04",
+        "da-s06"
+      ],
+      "links": [],
+      "focus": null,
+      "figure": null
+    },
+    {
+      "id": "mask-runtime",
+      "step": "전체",
+      "stepName": "전체",
+      "structurePlacement": "before",
+      "structureOrder": 4,
+      "date": {
+        "from": "2026-12-09",
+        "to": "2026-12-10",
+        "precision": "day"
+      },
+      "developmentTieOrder": 4,
+      "lead": {
+        "structure": "실행 형태: ONNX 8비트 변환 → 외부 모델 호출 직전 단계에 연결",
+        "development": "2026.12.09–10 — 실행 형태: ONNX 8비트 변환 → 외부 모델 호출 직전 단계에 연결"
+      },
+      "problem": "글이 PC 밖으로 나가기 전에 가려야 하므로 모델은 사용자의 PC에서 실행되어야 한다. 학습한 모델은 598MB이고, PyTorch로 실행하면 켤 때마다 불러오는 데 약 5초가 걸린다.",
+      "cause": "앱에는 학습 도구가 필요 없고 추론만 필요하다. 긴 글은 1,024토큰씩 나눠 계산하는데, 나뉜 자리에 걸린 이름은 뒤 문맥이 잘려 판정이 어긋난다.",
+      "decision": "모델을 ONNX로 내보내고 8비트로 양자화해 151MB로 줄이고, PyTorch 없이 ONNX Runtime으로 실행한다. 글은 128토큰씩 겹쳐 나누고, 겹친 토큰은 나뉜 자리에서 더 먼 쪽의 예측을 쓴다. 변환 전후의 출력을 길이 네 가지에서 대조하고, 검증 문서 604개에서 토큰 위치가 같은 것을 확인했다. 앱에서는 외부 모델을 호출하기 직전에 실행한다.",
+      "alternatives": [
+        {
+          "approach": "겹친 토큰은 확신이 더 높은 쪽의 예측을 사용",
+          "reason": "나뉜 자리에 걸린 이름의 첫 조각을, 뒤 문맥이 없는 쪽이 높은 확신으로 ‘개인정보 아님’이라고 판정했다.",
+          "disposition": "tested-rejected"
+        }
+      ],
+      "result": {
+        "summary": "1,000자를 약 0.24초에 검사하고, 불러오는 시간은 약 5초에서 0.3초로 줄었다. 이 모델이 최종 앱에 들어갔다.",
+        "atDecision": null,
+        "current": null,
+        "metricIds": [
+          "da-metric-runtime"
+        ]
+      },
+      "borrowed": null,
+      "sources": [
+        "da-s05",
+        "da-s07",
+        "da-s08"
+      ],
+      "links": [],
+      "focus": null,
+      "figure": null
+    }
+  ],
+  "validation": [
+    {
+      "id": "mask-validation-team",
+      "lead": "팀원의 시험 문서와 더 큰 자체 검증",
+      "body": "팀원의 시험 문서는 3건, 95개로 작다. 그래서 대화 문서 131개, 1,215개에서도 쟀고, 여기서는 16개를 놓쳤다. 시험 문서에서는 이름 뒤의 조사까지 함께 가린 곳이 있어, 가린 자리의 경계가 정답과 같은 비율은 0.85였다.",
+      "metricIds": [],
+      "sources": [
+        "da-s09",
+        "da-s04"
+      ]
+    },
+    {
+      "id": "mask-validation-split",
+      "lead": "보정 문서와 검증 문서의 분리",
+      "body": "기준 점수의 보정에는 업무 문체 문서 29개와 업무 문서 163개를 쓰고, 대화 문서 131개는 보정에서 제외했다. 대화 문서는 학습 에폭과 마지막 기준 점수를 정할 때 확인했다. 평가를 맡은 팀원의 시험 문서는 학습과 보정에 쓰지 않았다.",
+      "metricIds": [],
+      "sources": [
+        "da-s04",
+        "da-s06"
+      ]
+    }
+  ],
+  "reflection": [
+    {
+      "id": "mask-next-link",
+      "step": "전체",
+      "stepName": "전체",
+      "lead": "다음 과제: 한 사람을 부르는 여러 호칭과 연락처의 연결",
+      "body": "지금은 글자가 같은 이름만 하나의 가명으로 모인다. ‘홍길동’, ‘홍대리’, ‘길동이’를 한 글에 넣어 보니 인물_A, 보류_1, 보류_2로 나뉘었다. 같은 사람의 이름과 이메일 · 전화번호도 따로 바뀌어, 외부 모델은 누구의 연락처인지 알 수 없다.\n\n모두 가려지므로 유출은 아니다. 하지만 외부 모델은 한 사람이 한 일을 여러 사람의 일로 읽게 된다. 호칭이 달라도 같은 사람으로 모으고, 흩어진 개인정보를 한 사람에게 연결하는 것이 다음 과제다.",
+      "sources": [
+        "da-s12"
+      ]
+    }
+  ],
+  "links": [],
+  "units": [
+    {
+      "id": "mask-unit-data",
+      "label": "core",
+      "title": "모델 학습: 규칙이 찾지 못하는 이름과 회사를 문맥으로 찾기",
+      "metric": {
+        "label": "가린 글에 그대로 남은 개인정보 (95개 중)",
+        "before": "82",
+        "after": "0",
+        "note": "형식 규칙 → 학습한 모델 · 팀원의 시험 문서 3건 · 잘못 가림 0개"
+      },
+      "arc": {
+        "constraint": "AutoRAG가 찾은 구절은 외부 모델의 컨텍스트로 나간다. 가려 달라고 외부에 맡기는 것도 유출이므로, 가리는 일은 PC 안에서 끝나야 한다.",
+        "problem": "전화번호는 형식으로 찾지만 이름과 회사는 문맥을 봐야 안다. 규칙만 쓰면 시험 문서의 이름 66개와 회사 12개를 하나도 찾지 못했다.",
+        "design": "한국어 모델 세 후보를 같은 문장으로 학습해 고르고, 공개 데이터에 없는 상세 주소 · 우편번호 · 비밀번호는 합성 문장 9,683개로 더한다.",
+        "evaluation": "평가를 맡은 팀원이 자신의 시험 문서로 실행한다. 이 문서는 학습과 보정에 쓰지 않았다.",
+        "improvement": "그대로 남은 개인정보가 82개에서 0개가 됐다. 찾은 이름은 ‘인물_A’처럼 같은 사람마다 하나의 가명으로 나간다."
+      },
+      "steps": [],
+      "cards": [
+        "mask-local-model",
+        "mask-backbone",
+        "mask-synthetic"
+      ]
+    },
+    {
+      "id": "mask-unit-threshold",
+      "label": "core",
+      "title": "판정 기준: 놓침 하나를 잘못 가림 열 개로 계산",
+      "metric": {
+        "label": "더 큰 검증에서 놓친 개인정보 (1,215개 중)",
+        "before": "41",
+        "after": "16",
+        "note": "기준 점수 0.5 → 0.01 · 잘못 가림 31 → 118 · 대화 문서 131개 자체 검증"
+      },
+      "arc": {
+        "constraint": "외부 모델로 나간 개인정보는 되돌릴 수 없다. 잘못 가린 말은 사람이 확인하고 풀면 된다.",
+        "problem": "기준 점수를 낮추면 놓침이 줄고 잘못 가림이 늘어난다. 두 실수의 무게를 먼저 정해야 기준을 고를 수 있다.",
+        "design": "놓침 하나를 잘못 가림 열 개와 같은 손해로 정하고, 기준 점수 24개의 손해를 비교한다.",
+        "evaluation": "보정에서 제외한 대화 문서의 손해: 0.5에서 441, 0.03에서 288, 0.01에서 278.",
+        "improvement": "기준 0.01로 놓침을 41개에서 16개로 줄였다. 0.65 미만은 가린 채 사람에게 확인을 받는다."
+      },
+      "steps": [],
+      "cards": [
+        "mask-threshold"
+      ]
+    },
+    {
+      "id": "mask-unit-runtime",
+      "label": null,
+      "title": "실행 형태: PC의 CPU에서 외부 호출 직전에 실행",
+      "metric": {
+        "label": "모델 불러오기",
+        "before": "약 5초",
+        "after": "0.3초",
+        "note": "1,000자 검사 약 0.24초 · 노트북 CPU 4스레드"
+      },
+      "arc": {
+        "constraint": "가리기 전의 글은 PC 밖으로 나갈 수 없어, 모델이 사용자의 PC에서 실행되어야 한다.",
+        "problem": "598MB 모델을 PyTorch로 실행하면 켤 때마다 불러오는 데 약 5초가 걸린다.",
+        "design": "ONNX로 내보내 8비트로 양자화하고, 긴 글은 겹쳐 나눠 문맥이 잘리지 않은 쪽의 예측을 쓴다.",
+        "evaluation": "길이 네 가지에서 변환 전후의 출력, 검증 문서 604개에서 토큰 위치를 대조한다.",
+        "improvement": "151MB 모델이 1,000자를 약 0.24초에 검사하고, 외부 모델을 호출하기 직전에 실행된다."
+      },
+      "steps": [],
+      "cards": [
+        "mask-runtime"
+      ]
+    }
+  ],
+  "highlights": [
+    "mask-unit-data",
+    "mask-unit-threshold",
+    "mask-unit-runtime"
+  ],
+  "sources": [
+    "da-s01",
+    "da-s02",
+    "da-s03",
+    "da-s04",
+    "da-s05",
+    "da-s06",
+    "da-s07",
+    "da-s08",
+    "da-s09",
+    "da-s10",
+    "da-s11",
+    "da-s12"
+  ]
+}

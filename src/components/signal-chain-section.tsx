@@ -13,7 +13,8 @@ export function SignalChainSection({ title, solo, results, note, project, sound 
   const [near, setNear] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const seen = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); seen.disconnect(); } }, { rootMargin: "1600px 0px" });
+    // Opened straight at #engine, one call can carry two records: hidden (0 × 0), then in view. Read them all.
+    const seen = new IntersectionObserver((records) => { if (records.some((record) => record.isIntersecting)) { setNear(true); seen.disconnect(); } }, { rootMargin: "1600px 0px" });
     seen.observe(ref.current!);
     return () => seen.disconnect();
   }, []);

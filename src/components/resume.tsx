@@ -86,7 +86,7 @@ export function Resume() {
         <h3 id="cv-work">경험</h3>
         <ol className="cv-list">{experiences.map((item) => <li className="cv-item" key={item.title}>
           <div className="cv-item-h"><span className="cv-item-t">{item.title.slice(0, item.title.length - item.role.length)}<b>{item.role}</b></span><Period from={item.from} to={item.to} /></div>
-          <p className="cv-item-d">{item.description}{item.link && <a className="cv-go" href={item.link.href}>{item.link.label}<span aria-hidden="true"> →</span></a>}</p>
+          <p className="cv-item-d">{item.description}{item.link && <>{"\u2002"}<a className="cv-go" href={item.link.href}>{item.link.label}<i aria-hidden="true">→</i></a></>}</p>
         </li>)}</ol>
       </section>
       <section className="cv-sec" aria-labelledby="cv-awards">

@@ -278,11 +278,11 @@ function GainChart() {
 function BitsPart({ photos }: PartProps) {
   return <section className="vp-part" aria-label="가설: 4비트 학습과 보기 순서">
     <Say kind="가설" name="BF16 · 순서 섞기" line={LINES.bits}
-      more={[["계기", "다른 팀의 단독 모델이 팀의 7표(0.97021)를 넘음. Qwen3.5-27B 0.97169"],
-        ["정밀도", "추론만 BF16으로 바꾸자 +7, 미리 정한 판정선 +13 미달로 기각"],
-        ["보기 순서", "추론만 두 순서로 채점해 평균하자 +15, 우연 폭 ±12 밖(09-23)"],
+      more={[["계기", "다른 팀의 단독 모델 0.97169(Qwen3.5-27B)가 팀의 7표 0.97021을 넘음"],
+        ["정밀도", "추론만 BF16 +7, 미리 정한 +13 미달로 기각"],
+        ["보기 순서", "추론만 두 순서 평균 +15, 우연 폭 ±12 밖"],
         ["학습", "두 원인을 함께 바꿔 BF16 + 보기 섞기. 자체 검증 Qwen3.8 +41 · Qwen3.5 +11, Gemma Public +32"],
-        ["한계", "학습에서 두 요인의 기여도는 분리하지 않음(마감 4일 전, 학습 1회 약 4.5시간)"],
+        ["한계", "학습에서 두 요인의 기여도는 분리하지 않음"],
         ["결합", "세 모델의 로그 확률 평균 0.97170으로 7표를 넘음, 7표는 약한 한 표로만"]]} />
     <figure className="vp-picture" data-wide="">
       <Drawn step="bits" src={photos.sign} fallback={<div className="vp-side"><GainChart /></div>} />
@@ -404,7 +404,7 @@ function ResultPart() {
 // to a step) feed the lead's list on the first part.
 type Before = { kind: string; name: string; line: string; by: string; verdict: string };
 const PARTS: (StepPart<Props> & { kind?: string; line?: string; before?: Before })[] = [
-  { name: "출발점", Part: StartPart, group: "팀 실험", by: "팀장 결정", verdict: () => <>70% <small>→</small> 89%</> },
+  { name: "출발점", Part: StartPart, group: "팀 실험", by: "팀장 결정", verdict: () => <>70% <small>→</small> 89%</>, tab: "89%" },
   { name: "사진 확대", Part: ZoomPart, kind: "가설", line: LINES.zoom, author: "팀장", by: "팀원 실행", mark: "채택", verdict: ({ gain }) => <>+{gain.public}<small>문항</small></> },
   { name: "OCR 추가", Part: OcrPart, kind: "가설", line: LINES.ocr, author: "팀장", by: "팀원 실행", verdict: () => "기각", cut: true },
   { name: "모델 크기", Part: SizePart, kind: "측정", line: LINES.size, author: "팀장", by: "팀원 실행", verdict: () => "기각", cut: true },
@@ -412,7 +412,7 @@ const PARTS: (StepPart<Props> & { kind?: string; line?: string; before?: Before 
   { name: "BF16 · 순서 섞기", Part: BitsPart, kind: "가설", line: LINES.bits, author: "팀장", by: "팀장 실행", mark: "채택", verdict: () => <>+{RUN.bits}<small>문항</small></>,
     before: { kind: "측정", name: "추론 정밀도", line: "4비트 추론이 다른 팀과의 격차의 원인인가", by: "팀장 실행", verdict: "기각" } },
   { name: "불확실 문항", Part: CascadePart, group: "마무리", kind: "가설", line: LINES.cascade, author: "팀장", by: "팀장 실행", mark: "채택", verdict: () => <>+{RUN.cascade}<small>문항</small></> },
-  { name: "결과", Part: ResultPart, verdict: () => <>14위 <small>→</small> 3위</> },
+  { name: "결과", Part: ResultPart, verdict: () => <>14위 <small>→</small> 3위</>, tab: <><small>14위 →</small> 3위</> },
 ];
 
 export function VqaParts({ project, ...props }: Props & { project: string }) {

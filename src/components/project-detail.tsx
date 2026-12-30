@@ -4,6 +4,7 @@ import { comparison } from "@/lib/showcase";
 import { Markdown } from "@/components/markdown";
 import { EnginePerformance, MirrorIdeaFlow, OwnershipFlow, PipelineFlow, VqaProgress } from "@/components/project-figures";
 import { ThreeClocks, VqaMatrix } from "@/components/interactive-figures";
+import { MaskCase, MaskThreshold } from "@/components/mask-threshold";
 import { MirrorPoseFigure, MirrorVanishing } from "@/components/mirror-pose-figure";
 import { BlockContract, BodyWindowCube } from "@/components/contract-figures";
 import { CommitTimeline } from "@/components/history";
@@ -22,6 +23,8 @@ const inlineFigures: Record<string, ReactNode> = {
   "ownership-flow": <OwnershipFlow />,
   "vqa-matrix": <VqaMatrix matrix={metrics.vqa.matrix} />,
   "vqa-progress": <VqaProgress />,
+  "mask-case": <MaskCase />,
+  "mask-threshold": <MaskThreshold />,
   "mirror-idea": <MirrorIdeaFlow />,
   "mirror-pose": <MirrorPoseFigure />,
   "mirror-vanish": <MirrorVanishing />,

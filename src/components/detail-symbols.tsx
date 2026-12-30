@@ -1,5 +1,6 @@
 "use client";
 
+import { MaskThumb } from "@/components/mask-threshold";
 import { MirrorPoseThumb } from "@/components/mirror-pose-figure";
 import { PHONE_ASPECT, phoneOutline } from "@/lib/phone-outline";
 
@@ -8,7 +9,7 @@ import { PHONE_ASPECT, phoneOutline } from "@/lib/phone-outline";
 // where the text sits in it. The others are marks drawn as the site draws the thing elsewhere, which read at any
 // size; the words beside them carry the step. Line drawings in ink only, in four tones (lit, outline, ordinary,
 // receding), and filled plates so nearer things hide farther.
-export type SymbolKind = "engine" | "model" | "app" | "pipeline" | "vqa" | "mini" | "classicmate";
+export type SymbolKind = "engine" | "model" | "app" | "pipeline" | "vqa" | "mini" | "mini-mask" | "classicmate";
 // `base` is the site's base path, for the links from a product's picture to its parts; `sign` the contest's photo.
 export type SymbolAssets = { base: string; sign: string };
 type Pick = { onPick?: (step: string) => void; onHover?: (step: string | null) => void };
@@ -122,11 +123,12 @@ function Mark({ kind, sign }: { kind: "model" | "app" | "pipeline" | "vqa"; sign
 
 export function DetailSymbol({ kind, lit, entry = null, hover = null, empty, related = [], assets, onPick, onHover }: { kind: SymbolKind; lit: string | null; entry?: string | null; hover?: string | null; empty?: string[]; related?: string[]; assets: SymbolAssets } & Pick) {
   if (kind === "mini") return <div className="sy-mini" aria-hidden="true"><MirrorPoseThumb /></div>;
+  if (kind === "mini-mask") return <div className="sy-mini" aria-hidden="true"><MaskThumb /></div>;
   if (kind === "engine") return <svg className="sy" viewBox="0 0 240 136" aria-hidden="true"><EngineRing lit={lit} entry={entry} hover={hover} empty={empty} onPick={onPick} onHover={onHover} /></svg>;
   if (kind !== "classicmate") return <Mark kind={kind} sign={assets.sign} />;
   // The product: its four parts, each with its own mark and leading to its own detail; the parts a card joins are lit.
   const on = (part: string) => (related.includes(part) ? WHOLE : null);
-  const part = (id: Exclude<SymbolKind, "mini" | "classicmate">, name: string) => <li data-on={on(id) ? "" : undefined}><a href={`${assets.base}/projects/classicmate/#${id}`}>
+  const part = (id: Exclude<SymbolKind, "mini" | "mini-mask" | "classicmate">, name: string) => <li data-on={on(id) ? "" : undefined}><a href={`${assets.base}/projects/classicmate/#${id}`}>
     {id === "engine" ? <svg className="sy" viewBox="0 30 240 96" aria-hidden="true"><EngineRing lit={on(id)} bare /></svg> : <Mark kind={id} sign={assets.sign} />}<span>{name}</span>
   </a></li>;
   return <ol className="sy-parts">{part("engine", "반주 엔진")}{part("model", "음높이 모델")}{part("app", "모바일 앱")}{part("pipeline", "악보 파이프라인")}</ol>;

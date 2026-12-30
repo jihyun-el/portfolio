@@ -2,12 +2,19 @@
 // the singer (observed, never controlled), the follower (stops when there is no evidence) and the
 // accompaniment (never stops, never goes back, never jumps).
 import { STATES, TOTAL, accompTempo, accompU, anchorU, coupleGain, frozenFor, passShift, sceneAt, singerSeen, singerU, sungNote } from "@/lib/halt-score";
+import { cssColour } from "@/lib/stage-ground";
 
-// The strip sits on the panorama's stage; the light palette is the dark one inverted, like the light stage.
-const PALETTES = {
-  dark: { INK: "#e7e5eb", MID: "#9c98a1", DIM: "#45414a", FAINT: "#2a262e", GUIDE: "rgba(231,229,235,.18)", GLOW: 14 },
-  light: { INK: "#232323", MID: "#656565", DIM: "#c5c5c5", FAINT: "#e2e2e2", GUIDE: "rgba(35,35,35,.18)", GLOW: 3.75 },
-};
+// The strip sits on the panorama's stage and is drawn in its ink (`--stage-ink` over `--stage`), in the steps the words
+// around it use: full ink, the words' softer ink, a tick, a rule. Read once per theme, from the page itself.
+type Palette = { INK: string; MID: string; DIM: string; FAINT: string; GUIDE: string; GLOW: number };
+const palettes: Partial<Record<"dark" | "light", Palette>> = {};
+function palette(el: Element): Palette {
+  const dark = document.documentElement.classList.contains("dark"), key = dark ? "dark" : "light";
+  if (palettes[key]) return palettes[key];
+  const ink = cssColour(el, "--stage-ink") ?? (dark ? [231, 229, 235] : [35, 35, 35]), stage = cssColour(el, "--stage") ?? (dark ? [17, 15, 21] : [250, 250, 250]);
+  const mix = (part: number) => `rgb(${ink.map((v, i) => Math.round(stage[i] + (v - stage[i]) * part)).join(",")})`;
+  return palettes[key] = { INK: mix(1), MID: mix(0.66), DIM: mix(0.25), FAINT: mix(0.11), GUIDE: `rgba(${ink.join(",")},.18)`, GLOW: dark ? 14 : 3.75 };
+}
 
 export function clockStates(t: number) {
   // The singer as sung (the notes of the take); the follower named still once the silence lasts, not at every consonant.
@@ -28,8 +35,8 @@ function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, co
 
 /* ---------- The strip: three cursors on the score around the singer ---------- */
 const BAND = 12;
-export function drawStrip(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, font: string, dark = true) {
-  const { INK, MID, DIM, FAINT, GUIDE, GLOW } = PALETTES[dark ? "dark" : "light"];
+export function drawStrip(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, font: string) {
+  const { INK, MID, DIM, FAINT, GUIDE, GLOW } = palette(ctx.canvas);
   ctx.clearRect(0, 0, w, h);
   // The rows share the strip above a band at its foot that names the two ends of time, so no note runs under the words.
   // The rows beside the strip are as high as these (.clock-rows p, 3 × height + BAND = .clock-track).

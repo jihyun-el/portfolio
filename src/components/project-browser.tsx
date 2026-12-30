@@ -57,6 +57,9 @@ function accented(title: string, accent?: string): ReactNode {
   return at < 0 ? title : <>{title.slice(0, at)}<em className="stage-accent">{accent}</em>{title.slice(at + accent!.length)}</>;
 }
 
+// The panes that open over a scene without being a project's.
+const PANES = ["skills", "card", "writing", "commits"];
+
 // Server-rendered figures and links stay with their project. This boundary handles selection. `home` is the site's
 // root, which the name leads back to.
 export function ProjectBrowser({ name, role, fields, links, projects, groups, mini, stackCount, details, home }: {
@@ -64,10 +67,10 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
   mini: { count: number; grid: ReactNode }; stackCount: number; details: ReactNode; home: string;
 }) {
   const [selected, setSelected] = useState(projects[0].id);
-  // The stack opens over the scene but stands in the list, so while it is open it is the list's current entry.
-  const [stack, setStack] = useState(false);
-  // The 프로필 panel, marked on its link in the name row while it is open.
-  const [cv, setCv] = useState(false);
+  // The pane open over the scene that is no project's own: the stack, the 프로필, the writing or the commit record. While
+  // one is open its own link is the current one, and the scene under it is only framed in the list (data-under).
+  const [over, setOver] = useState("");
+  const stack = over === "skills";
   const root = useRef<HTMLElement>(null);
   useAppBar(root);
   // `handed` marks a change of screen the ring has already carried, which needs no zoom of its own.
@@ -91,8 +94,7 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
   useEffect(() => {
     const sync = () => {
       const hash = decodeURIComponent(location.hash.slice(1));
-      setStack(hash === "skills");
-      setCv(hash === "card");
+      setOver(PANES.includes(hash) ? hash : "");
       if (hash === "mini" || hash.startsWith("mini/")) { setSelected("mini"); return; }
       const project = projects.find((item) => hash === item.id || item.also?.includes(hash));
       if (project) setSelected(project.id);
@@ -173,11 +175,12 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
     history.replaceState(history.state, "", location.pathname + location.search);
     window.dispatchEvent(new Event("portfolio:navigate"));
   };
-  const current = (id: string) => !stack && selected === id ? "true" : undefined;
+  const mark = (id: string) => ({ "aria-current": !over && selected === id ? "true" as const : undefined, "data-under": over && selected === id ? "" : undefined });
+  const open = (id: string) => over === id ? "true" as const : undefined;
   // The numbered scenes: every scene but a product's own.
   const numbered = projects.filter((item) => !item.head);
   const no = (i: number) => String(i + 1).padStart(2, "0");
-  const choice = (project: FeaturedProject) => <a key={project.id} href={`#${project.id}`} aria-current={current(project.id)}
+  const choice = (project: FeaturedProject) => <a key={project.id} href={`#${project.id}`} {...mark(project.id)}
     aria-controls={`featured-${project.id}`} onClick={(event) => choose(event, project.id)}>
     <span className="browser-no num">{no(numbered.indexOf(project))}</span><b>{project.name}</b>{project.rail && <em>{project.rail}</em>}
   </a>;
@@ -187,7 +190,7 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
     if (projects[i - 1]?.group === project.group) return [];
     const group = groups.find((item) => item.id === project.group)!;
     return [<div className="browser-group" role="group" aria-label={group.name} key={group.id}>
-      <a className="browser-group-head" href={`#${project.id}`} aria-current={project.head ? current(project.id) : undefined} aria-controls={`featured-${project.id}`} onClick={(event) => choose(event, project.id)}><b>{group.name}</b>{group.lines.map((line) => <em key={line}>{line}</em>)}</a>
+      <a className="browser-group-head" href={`#${project.id}`} {...(project.head ? mark(project.id) : {})} aria-controls={`featured-${project.id}`} onClick={(event) => choose(event, project.id)}><b>{group.name}</b>{group.lines.map((line) => <em key={line}>{line}</em>)}</a>
       {projects.filter((item) => item.group === group.id && !item.head).map(choice)}
     </div>];
   });
@@ -207,16 +210,16 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
   return <section className="wrap project-browser" id="about" ref={root} aria-label="소개와 대표 프로젝트">
     <noscript><style>{"html:has(.project-browser){overflow:auto}.project-browser{height:auto}.browser-scenes>article[hidden]{display:grid!important}.browser-scenes>article{min-height:700px;margin-bottom:40px}.browser-main{overflow:visible}"}</style></noscript>
     <aside className="browser-side">
-      <div className="browser-identity"><div className="browser-id-row"><h1><a className="browser-home" href={home} onClick={goHome}>{name}<NameMark /></a></h1><ThemeToggle /></div><p><a className="browser-cv" href="#card" aria-current={cv ? "true" : undefined}>{role}<b>프로필<svg className="cv-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M1.2 6.8h11.6L8.4 1.4" /></svg></b></a></p><p className="browser-fields">{fields.join(" · ")}</p>{peek}</div>
+      <div className="browser-identity"><div className="browser-id-row"><h1><a className="browser-home" href={home} onClick={goHome}>{name}<NameMark /></a></h1><ThemeToggle /></div><p><a className="browser-cv" href="#card" aria-current={open("card")}>{role}<b>프로필<svg className="cv-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M1.2 6.8h11.6L8.4 1.4" /></svg></b></a></p><p className="browser-fields">{fields.join(" · ")}</p>{peek}</div>
       <nav className="browser-choices" id="browser-list" aria-label="대표 프로젝트 선택">
         {entries}
-        <a href="#mini" aria-current={current("mini")} aria-controls="featured-mini" onClick={(event) => choose(event, "mini")}>
+        <a href="#mini" {...mark("mini")} aria-controls="featured-mini" onClick={(event) => choose(event, "mini")}>
           <span className="browser-no num">{no(numbered.length)}</span><b>미니 프로젝트</b><em>{mini.count}개 프로젝트</em>
         </a>
         {/* The stack is no project: it has no number and opens over the scene, as the resources below do. */}
-        <a className="browser-stack" href="#skills" aria-current={stack ? "true" : undefined}><b>기술 스택</b><em>{stackCount}개 기술</em></a>
+        <a className="browser-stack" href="#skills" aria-current={open("skills")}><b>기술 스택</b><em>{stackCount}개 기술</em></a>
       </nav>
-      <nav className="browser-resources" aria-label="기술 스택과 기록"><a className="is-stack" href="#skills">기술 스택</a><a href="#writing">글</a><a href="#commits">개발 기록</a></nav>
+      <nav className="browser-resources" aria-label="기술 스택과 기록"><a className="is-stack" href="#skills" aria-current={open("skills")}>기술 스택</a><a href="#writing" aria-current={open("writing")}>글</a><a href="#commits" aria-current={open("commits")}>개발 기록</a></nav>
       <div className="browser-contact">{links.map((link) => <a href={link.url} key={link.url} {...(link.url.startsWith("https://") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{CONTACT_MARKS[link.label]}{link.label} ↗</a>)}</div>
     </aside>
     <div className="browser-main" id="projects">

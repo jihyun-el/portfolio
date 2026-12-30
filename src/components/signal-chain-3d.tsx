@@ -952,7 +952,7 @@ export function SignalChain3D({ title = "소리가 들어와 반주가 되기까
         dipped = seam;
         for (const el of [viewport, stripRef.current]) if (el) el.style.opacity = seam === 1 ? "" : seam.toFixed(3);
       }
-      paint(stripRef.current, (ctx, w, h) => drawStrip(ctx, w, h, t, font, dark));
+      paint(stripRef.current, (ctx, w, h) => drawStrip(ctx, w, h, t, font));
       const states = clockStates(t), texts = [states.scene.name, states.scene.note, states.singer, states.follower, states.accomp];
       texts.forEach((value, k) => { const el = statusRefs.current[k]; if (el && el.textContent !== value) el.textContent = value; });
       if (!visible.current) return;

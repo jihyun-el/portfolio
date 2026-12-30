@@ -15,7 +15,7 @@ for (const link of profile.links) {
 // A mini project is one card: a title, when and where, one sentence and its tools, plus its text in content/mini/<id>.md.
 // `thumb` names a card picture in src/components/mini-projects.tsx.
 const miniProjects = JSON.parse(fs.readFileSync(path.join(content, "mini-projects.json"), "utf8"));
-const miniThumbs = new Set(["mirror-pose"]), miniIds = new Set();
+const miniThumbs = new Set(["desk-assistant", "mirror-pose"]), miniIds = new Set();
 if (!Array.isArray(miniProjects)) throw new Error("mini-projects.json must be a list");
 for (const item of miniProjects) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id) || miniIds.has(item.id)) throw new Error(`Invalid or duplicate mini project ID: ${item.id}`);

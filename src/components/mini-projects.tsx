@@ -2,10 +2,11 @@ import type { ComponentType } from "react";
 import Link from "next/link";
 import { getMiniBody, miniProjects, type MiniProject } from "@/lib/content";
 import { MarkdownWithFigures } from "@/components/project-detail";
+import { MaskThumb } from "@/components/mask-threshold";
 import { MirrorPoseThumb } from "@/components/mirror-pose-figure";
 
 // Card pictures, by the `thumb` name in content/mini-projects.json.
-const thumbs: Record<string, ComponentType> = { "mirror-pose": MirrorPoseThumb };
+const thumbs: Record<string, ComponentType> = { "desk-assistant": () => <MaskThumb count />, "mirror-pose": MirrorPoseThumb };
 
 export const miniTag = (item: MiniProject) => [item.period, item.program, item.role].filter(Boolean).join(" · ");
 
@@ -27,7 +28,7 @@ export function MiniProjectGrid({ compact = false }: { compact?: boolean }) {
         <h3>{item.title}</h3>
         <span className="mini-summary">{item.summary}</span>
         <span className="mini-tags">{item.tags.join(" · ")}</span>
-        <span className="read">자세히 보기 →</span>
+        <span className="read">자세히 보기<i aria-hidden="true">→</i></span>
       </Link></article>;
     })}</div>;
 }
