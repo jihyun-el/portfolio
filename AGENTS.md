@@ -14,7 +14,7 @@ guide in `node_modules/next/dist/docs/` before changing framework behavior.
   results for the invented example, not its rules. Regenerate it with the private
   generator kept outside the repository; never hand-edit it or move engine rules
   into `src/`.
-- Stack entries describe concrete use; Rust is AI implementation collaboration.
+- Stack entries describe concrete use.
 - `history.json` records verified branch snapshots and author `manu` only.
   It includes merge/documentation/AI-assisted commits, not a hand-written ratio.
 - Keep authorship/update timestamps off the UI. Project and commit dates matter.
