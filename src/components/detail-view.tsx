@@ -226,7 +226,7 @@ export function DetailView({ id, name, kind, assets, steps, meta, list, byDate, 
       </>}</div>
     </article>;
   };
-  return <div className="dv" data-order={byDate ? "development" : "structure"} data-kind={kind} data-grouped={grouped ? "" : undefined} ref={root}>{top}<div className="dv-in">
+  return <div className="dv" data-order={byDate ? "development" : "structure"} data-kind={kind} data-grouped={grouped ? "" : undefined} data-top={top ? "" : undefined} ref={root}>{top}<div className="dv-in">
     <aside className="dv-rail" aria-label={`${name} 개발 과정에서 읽는 위치`}>
       <div className="dv-symbol"><DetailSymbol kind={kind} assets={assets} lit={lit} entry={entry} hover={hover} empty={steps.filter((item) => !reach(item)).map((item) => item.step)} related={reading?.related} onPick={pick} onHover={setHover} /></div>
       <p className="dv-where" aria-live="polite">

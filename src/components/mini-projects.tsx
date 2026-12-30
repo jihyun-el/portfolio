@@ -11,9 +11,10 @@ const thumbs: Record<string, ComponentType> = { "desk-assistant": () => <MaskThu
 
 export const miniTag = (item: MiniProject) => [item.period, item.program, item.role].filter(Boolean).join(" · ");
 
-// The public pages of a mini project with what is found there, the same under its detail's period and on its own page.
-export function MiniLinks({ item }: { item: MiniProject }) {
-  return item.links?.length ? <div className="mini-links"><ProjectLinks project={{ short: item.title, links: item.links }} named />{item.linksNote && <span>{item.linksNote}</span>}</div> : null;
+// Where a mini project's repository is found: on its card, in the head of its detail and on its own page, the one
+// place that also says what is there (`note`). A project without a public page has an empty `links`.
+export function MiniLinks({ item, note = false }: { item: MiniProject; note?: boolean }) {
+  return item.links.length ? <div className="mini-links"><ProjectLinks project={{ short: item.title, links: item.links }} named />{note && item.linksNote && <span>{item.linksNote}</span>}</div> : null;
 }
 
 // Short projects outside the two main ones: a quiet row of cards. Like a troubleshooting post, a card
@@ -35,7 +36,7 @@ export function MiniProjectGrid({ compact = false }: { compact?: boolean }) {
         <span className="mini-summary">{item.summary}</span>
         <span className="mini-tags">{item.tags.join(" · ")}</span>
         <span className="read">자세히 보기<i aria-hidden="true">→</i></span>
-      </Link></article>;
+      </Link><MiniLinks item={item} /></article>;
     })}</div>;
 }
 

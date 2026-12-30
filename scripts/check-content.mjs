@@ -23,7 +23,9 @@ for (const item of miniProjects) {
     if (typeof item[key] !== "string" || !item[key].trim()) throw new Error(`${item.id}: missing ${key}`);
   }
   if (!Array.isArray(item.tags) || !item.tags.length || (item.thumb && !miniThumbs.has(item.thumb))) throw new Error(`${item.id}: needs tags and a known thumb name`);
-  for (const link of item.links ?? []) if (!link.label || !/^https:\/\//.test(link.url)) throw new Error(`${item.id}: mini project links need a label and an https URL`);
+  // Said for every mini project, so one without a public repository is a decision and not an oversight.
+  if (!Array.isArray(item.links)) throw new Error(`${item.id}: needs links ([] when it has no public page)`);
+  for (const link of item.links) if (!link.label || !/^https:\/\//.test(link.url)) throw new Error(`${item.id}: mini project links need a label and an https URL`);
   if (!fs.existsSync(path.join(content, "mini", `${item.id}.md`))) throw new Error(`${item.id}: mini project Markdown missing`);
   miniIds.add(item.id);
 }

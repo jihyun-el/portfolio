@@ -2,7 +2,9 @@
 
 import { createContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-export type DrawerPanel = { key: string; group: string; kicker: string; title: string; body: ReactNode };
+// `links` are the public pages of what the panel is about, such as its repository. They stand in the head, by the way
+// back, so they stay on screen while the text moves.
+export type DrawerPanel = { key: string; group: string; kicker: string; title: string; body: ReactNode; links?: ReactNode };
 // The way back from an inline pane, for a part of its body that carries its own button (a detail's place bar, where
 // that bar is what stays on screen).
 export const DrawerBack = createContext<(() => void) | null>(null);
@@ -158,7 +160,10 @@ export function DrawerHost({ panels, basePath, routes, inline = false, home = "/
     <aside key={displayedKey} className={`drawer${inline ? " drawer-inline" : ""}${leaving ? " is-leaving" : ""}`} role={inline ? "region" : "dialog"} aria-modal={inline ? undefined : true} aria-hidden={leaving ? true : undefined} aria-labelledby="drawer-title">
       <header className="drawer-h">
         <div><p className="drawer-kicker">{panel.kicker}</p><h2 id="drawer-title">{panel.title}</h2></div>
-        <button ref={closeRef} type="button" className="drawer-close" onClick={close}>{inline ? "← 돌아가기" : <>닫기 <span aria-hidden="true">✕</span></>}</button>
+        <div className="drawer-acts">
+          {panel.links}
+          <button ref={closeRef} type="button" className="drawer-close" onClick={close}>{inline ? "← 돌아가기" : <>닫기 <span aria-hidden="true">✕</span></>}</button>
+        </div>
       </header>
       <div className="drawer-body" ref={bodyRef}><DrawerBack.Provider value={inline ? close : null}>{panel.body}</DrawerBack.Provider></div>
       {siblings.length > 1 && <footer className="drawer-f">

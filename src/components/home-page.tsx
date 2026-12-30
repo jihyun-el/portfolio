@@ -88,7 +88,7 @@ export function HomePage({ role, at }: { role: string; at: string }) {
     ...writing.map((post): DrawerPanel => ({ key: `writing/${post.slug}`, group: "writing", kicker: "트러블슈팅", title: post.title, body: <Markdown>{post.body}</Markdown> })),
     ...miniProjects.map((item): DrawerPanel => {
       const detail = getDetail(`mini-${item.id}`);
-      return { key: `mini/${item.id}`, group: "mini", kicker: `미니 프로젝트 · ${miniTag(item)}`, title: detail.title, body: <DetailPanel detail={detail} name="미니 프로젝트" assets={assets} more={<MiniLinks item={item} />} {...miniPictures[item.id]} /> };
+      return { key: `mini/${item.id}`, group: "mini", kicker: `미니 프로젝트 · ${miniTag(item)}`, title: detail.title, links: <MiniLinks item={item} />, body: <DetailPanel detail={detail} name="미니 프로젝트" assets={assets} {...miniPictures[item.id]} /> };
     }),
     { key: "card", group: "profile", kicker: profile.name, title: "프로필", body: <Resume /> },
     { key: "skills", group: "profile", kicker: profile.name, title: "기술 스택", body: <StackSection units={parts} /> },

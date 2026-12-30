@@ -17,5 +17,5 @@ export default async function MiniProjectPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const item = miniProjects.find((entry) => entry.id === id);
   if (!item) notFound();
-  return <article className="article"><Link className="back-link" href="/#mini">미니 프로젝트</Link><header className="article-header"><h1>{item.title}</h1><p>{miniTag(item)}</p><MiniLinks item={item} /></header><MiniProjectBody item={item} /></article>;
+  return <article className="article"><Link className="back-link" href="/#mini">미니 프로젝트</Link><header className="article-header"><h1>{item.title}</h1><p>{miniTag(item)}</p><MiniLinks item={item} note /></header><MiniProjectBody item={item} /></article>;
 }
