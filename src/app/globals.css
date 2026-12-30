@@ -65,6 +65,13 @@ button { font:inherit; color:inherit; }
 .nav a:hover { border-color:var(--ink); }
 .icon-button { display:flex; justify-content:center; align-items:center; width:34px; height:34px; background:var(--paper); border:1px solid var(--ink); cursor:pointer; }
 .icon-button:hover { background:var(--ink); color:var(--paper); }
+/* A change of theme: the old page stands still while the new one spreads over it (theme-toggle.tsx). */
+::view-transition-old(root),::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+/* A button gives a little under the press. */
+@media (prefers-reduced-motion:no-preference) {
+  :is(.icon-button,.stage-go,.drawer-close,.drawer-acts .store.named,.pano-side,.vp-arrow,.chain-step,.vp-step) { transition:scale var(--t-1) ease-out,background-color var(--t-1) ease-out,border-color var(--t-1) ease-out,color var(--t-1) ease-out; }
+  :is(.icon-button,.stage-go,.drawer-close,.drawer-acts .store.named,.pano-side,.vp-arrow,.chain-step,.vp-step):active { scale:.95; } .stage-go:active { scale:.98; }
+}
 /* The 프로필 panel (src/components/resume.tsx): a line of where things stand, a timeline, then the ledger. Its widths are
    the panel's own (container queries), as the rail stands beside it on a wide window and above it on a narrow one. No
    box and no colour: the one black bar on the timeline is ClassicMate. Weight carries the emphasis: 800 for a section's
@@ -166,25 +173,31 @@ button { font:inherit; color:inherit; }
 .sum { display:grid; grid-template-columns:24px minmax(0,1fr); gap:12px; text-decoration:none; }
 .sum:focus-visible { outline:2px solid var(--ink); outline-offset:6px; }
 
-/* Tech stack in three sizes so the main field reads first: large cells, compact lists, one line of tools. */
-.stack-main h3 { font-size:var(--h3); font-weight:900; letter-spacing:-.03em; line-height:1.2; }
-.stack-main ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:0 clamp(16px,2vw,28px); margin-top:16px; }
-.stack-main li { display:flex; flex-direction:column; gap:6px; padding:14px 0 18px; border-top:2px solid var(--ink); }
-.stack-logo { display:block; flex:none; width:16px; height:16px; }
-.stack-main .stack-logo { width:30px; height:30px; margin-bottom:6px; }
-.stack-main b { font-size:var(--fs-part); font-weight:800; letter-spacing:-.02em; }
-.stack-main p { font-size:var(--fs-sub); line-height:1.65; color:var(--ink-2); }
-.stack-main a { margin-top:auto; padding-top:6px; font-size:var(--fs-label); font-weight:600; color:var(--ink-2); text-decoration:none; }
-.stack-main a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
-/* Two columns that fill top to bottom, so a short group sits under another instead of leaving a gap. */
-.stack-sub { columns:2; column-gap:clamp(24px,4vw,56px); margin-top:clamp(28px,4vw,44px); }
-.stack-sub>section { break-inside:avoid; padding-bottom:28px; }
-.stack-sub h3 { padding-bottom:8px; border-bottom:1px solid var(--ink); font-size:var(--fs-body); font-weight:800; letter-spacing:-.01em; }
-.stack-sub li { display:grid; grid-template-columns:16px 96px minmax(0,1fr); align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:var(--fs-sub); line-height:1.6; }
-.stack-sub b { font-weight:800; } .stack-sub span { color:var(--ink-2); }
-.stack-tool { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin-top:8px; font-size:var(--fs-sub); color:var(--ink-2); }
-.stack-tool b { font-size:var(--fs-label); font-weight:800; letter-spacing:.12em; }
-.stack-tool span { display:inline-flex; align-items:center; gap:6px; } .stack-tool .stack-logo { width:14px; height:14px; color:var(--ink); }
+.stack-logo { display:block; flex:none; width:16px; height:16px; } .stack-logo .tint { fill:var(--l); } .dark .stack-logo .tint { fill:var(--d); }
+/* The tech stack: a table of fields by level. The further left, the larger the name; the levels share their columns, and
+   every row is as tall as the tallest. */
+#skills>.wrap { container-type:inline-size; }
+.stack-table { display:grid; grid-auto-rows:1fr; grid-template-rows:auto; }
+.stack-head,.stack-row { display:grid; grid-template-columns:104px minmax(0,2.15fr) minmax(0,3.1fr) minmax(0,.8fr); gap:0 24px; }
+.stack-head { padding-bottom:6px; border-bottom:2px solid var(--ink); font-size:var(--fs-small); font-weight:700; color:var(--ink); }
+.stack-row { padding-block:clamp(6px,2.6vh - 11px,28px); border-bottom:1px solid var(--line); } .stack-row:last-child { border-bottom:0; }
+.stack-row h3 { font-size:var(--fs-body); font-weight:800; letter-spacing:-.02em; line-height:26px; } .stack-row h3 small { display:block; font-size:var(--fs-label); font-weight:400; letter-spacing:0; line-height:1.5; color:var(--ink-2); }
+.stack-level { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.stack-cell { --logo:18px; --name:var(--fs-body); position:relative; min-width:0; } .stack-cell[data-rank="0"] { --logo:26px; --name:var(--fs-part); } .stack-cell[data-rank="2"] { --logo:14px; --name:var(--fs-sub); }
+.stack-cell>ul { display:grid; align-content:start; gap:4px 12px; } .stack-cell[data-rank="1"]>ul { grid-template-columns:repeat(3,minmax(0,1fr)); } .stack-cell[data-rank="0"]>ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.stack-name { display:flex; align-items:center; gap:6px; min-height:26px; line-height:1.2; } .stack-name .stack-logo { width:var(--logo); height:var(--logo); }
+.stack-name b { font-size:var(--name); font-weight:700; letter-spacing:-.01em; } .stack-cell[data-rank="0"] b { font-weight:900; letter-spacing:-.02em; } .stack-cell[data-rank="2"] b { font-weight:600; color:var(--ink-2); }
+.stack-use,.stack-under { padding-left:calc(var(--logo) + 6px); font-size:var(--fs-small); line-height:1.45; } .stack-use { color:var(--ink-2); } .stack-cell[data-rank="2"] .stack-under { font-weight:400; color:var(--ink-2); }
+.stack-under { display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:3px; font-weight:600; } .stack-under li { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; } .stack-under .stack-logo { width:14px; height:14px; }
+/* A technology alone in its cell takes the whole width for its lines. */
+.stack-cell>ul>li:only-child { grid-column:1/-1; }
+/* A pane too narrow for the columns: the field's title, then its levels one under another. */
+@container (max-width:859px) {
+  .stack-table { grid-auto-rows:auto; } .stack-head { display:none; } .stack-row { grid-template-columns:minmax(0,1fr); gap:14px; padding-block:22px; } .stack-row:nth-child(2) { padding-top:0; }
+  .stack-row h3 { font-size:var(--fs-lead); } .stack-cell:empty { display:none; }
+  .stack-cell { display:grid; grid-template-columns:44px minmax(0,1fr); gap:0 8px; } .stack-level { position:static; width:auto; height:auto; clip-path:none; font-size:var(--fs-label); font-weight:600; line-height:28px; color:var(--ink-2); }
+  .stack-cell[data-rank]>ul { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); } .stack-cell[data-rank="0"] { --logo:22px; }
+}
 
 /* Projects: each project is its own band with a number, so two projects never read as one.
    Parts are single rows that open their details in the drawer. */
@@ -595,7 +608,7 @@ figure figcaption strong { font-weight:800; } figure figcaption>span { font-size
 .chain-nav .chain-segs { flex:1; min-width:0; }
 /* The round turning buttons of every home figure: the larger pair at the picture's sides, the smaller at the two ends
    of the step row where the frame is stacked. */
-.pano-side,.vp-arrow,.chain-step,.vp-step { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid color-mix(in srgb,var(--stage-ink) 42%,transparent); border-radius:50%; background:var(--stage); color:var(--stage-ink); cursor:pointer; transition:background var(--t-2),color var(--t-2),border-color var(--t-2); }
+.pano-side,.vp-arrow,.chain-step,.vp-step { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid color-mix(in srgb,var(--stage-ink) 42%,transparent); border-radius:50%; background:var(--stage); color:var(--stage-ink); cursor:pointer; }
 .pano-side,.vp-arrow { position:absolute; transform:translateY(-50%); }
 .chain-step,.vp-step { display:none; flex:none; width:34px; height:34px; }
 :is(.pano-side,.vp-arrow,.chain-step,.vp-step) svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
@@ -727,7 +740,6 @@ html.drawer-open { overflow:hidden; }
   .work summary::after { grid-area:1/2; }
   .work-body { margin-left:0; }
   .hard { grid-template-columns:1fr; }
-  .stack-sub { columns:1; } .stack-tool b { flex-basis:100%; }
 }
 @media (max-width:680px) {
   .sum { grid-template-columns:20px minmax(0,1fr); gap:10px; }
@@ -804,8 +816,13 @@ body:has(.project-browser) #main-content { height:100dvh; }
 .browser-choices { display:grid; margin-top:30px; border-top:2px solid var(--ink); }
 .browser-choices a { --pt:14px; --pb:16px; display:flex; flex-direction:column; gap:3px; padding:var(--pt) 12px var(--pb); border-bottom:1px solid var(--line); text-decoration:none; }
 .browser-choices a:last-child { border-bottom:2px solid var(--ink); }
-.browser-choices a:hover { background:var(--fill); }
-.browser-choices a[aria-current] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+/* The fill of the chosen entry passes from the last one to the new one: it leaves by the side it goes to and comes in
+   from the side it came from (data-turn). */
+.browser-choices a { --side:100%; background:linear-gradient(var(--ink),var(--ink)) 0 var(--side) / 100% 0 no-repeat; }
+.browser-choices[data-turn=down] a[aria-current],.browser-choices[data-turn=up] a:not([aria-current]) { --side:0%; }
+.browser-choices a:hover { background-color:var(--fill); }
+.browser-choices a[aria-current] { background-size:100% 100%; color:var(--paper); border-color:var(--ink); }
+@media (prefers-reduced-motion:no-preference) { .browser-choices a,.browser-choices a :is(b,em,.browser-no) { transition:background-size var(--t-2) var(--ease),color var(--t-2) var(--ease); } }
 .browser-no { font-size:var(--fs-note); font-weight:600; line-height:1.7; color:var(--ink-2); letter-spacing:.08em; }
 .browser-choices b { font-size:var(--fs-lead); font-weight:900; letter-spacing:-.025em; line-height:1.3; }
 .browser-choices em { font-size:var(--fs-small); font-style:normal; font-weight:600; line-height:1.4; color:var(--ink-2); }
@@ -972,10 +989,9 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 .solution-submission .solution-alt { font-size:clamp(9px,1.5cqh,12px); }
 /* The columns rise in order, the way the score did. */
 
-/* The mini collection is a grid of upright cards, three wide by four tall. Two rows share the
-   height, and as many columns as fit follow from it; a phone shows one card at a time.
-   Only real entries are shown. */
-.browser-mini .mini-grid-screen { --gap:clamp(14px,2cqw,24px); --card:calc((100cqh - var(--gap)) / 2); height:100%; grid-template-columns:repeat(auto-fill,calc(var(--card) * .75)); grid-auto-rows:var(--card); justify-content:start; gap:var(--gap); overflow:hidden; }
+/* The mini collection is a grid of upright cards, two wide by three tall: three across on a wide screen, two on a
+   small one. A place without a project stays empty; only real entries are shown. */
+.browser-mini .mini-grid-screen { --gap:clamp(14px,2cqw,24px); --card:min(calc((100cqw - 2 * var(--gap)) / 3),calc(100cqh / 1.5)); height:100%; grid-template-columns:repeat(3,var(--card)); grid-auto-rows:calc(var(--card) * 1.5); justify-content:start; gap:var(--gap); overflow:hidden auto; scrollbar-width:none; }
 .mini-grid-screen>article { min-height:0; padding-top:12px; border-top:2px solid var(--stage-ink); }
 .mini-grid-screen a { gap:7px; }
 .mini-grid-screen .mini-thumb { flex:1; min-height:0; width:100%; }
@@ -991,6 +1007,13 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 @keyframes pane-in { from { transform:translateX(6%); opacity:0; } to { transform:translateX(0); opacity:1; } }
 .browser-main .drawer-inline.is-leaving { pointer-events:none; animation:pane-out var(--t-2) ease-out both; }
 @keyframes pane-out { from { transform:translateX(0); opacity:1; } to { transform:translateX(6%); opacity:0; } }
+/* A mini project's detail grows out of its card and draws back into it. */
+@media (prefers-reduced-motion:no-preference) { .browser-main[data-grow] .drawer-inline { animation:pane-grow .42s cubic-bezier(.45,0,.2,1); } .browser-main[data-grow] .drawer-inline.is-leaving { animation:pane-shrink var(--t-2) ease-out both; } }
+/* The cards stay under it until it has covered them. */
+@media (min-width:681px) and (prefers-reduced-motion:no-preference) { .browser-main[data-grow]:has(.drawer-inline:not(.is-leaving))>.browser-scenes { display:block; animation:cards-under .42s linear both; } }
+@keyframes cards-under { from { visibility:visible; } to { visibility:hidden; } }
+@keyframes pane-grow { from { clip-path:inset(var(--from-card)); opacity:0; } 35% { opacity:1; } to { clip-path:inset(0); } }
+@keyframes pane-shrink { from { clip-path:inset(0); } 55% { opacity:1; } to { clip-path:inset(var(--from-card)); opacity:0; } }
 .drawer-inline .drawer-h { padding:0 0 16px; align-items:center; }
 .drawer-inline .drawer-h h2 { font-size:var(--fs-pane); }
 .drawer-inline .drawer-body { padding:20px 4px 40px; overflow-x:hidden; }
@@ -1132,12 +1155,12 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .browser-figure .clock-title strong { font-size:12px; }
   .browser-figure .clock-title span,.browser-figure .clock-built { display:none; }
   .browser-figure .clock-grid { grid-template-columns:132px minmax(0,1fr); gap:6px; }
-  .browser-figure .clock-rows p { height:16px; padding-left:4px; gap:4px; font-size:9px; }
+  .browser-figure .clock-rows p { height:16px; padding-left:4px; gap:4px; font-size:11px; }
   .browser-figure .clock-rows b { width:28px; }
   .browser-figure .clock-track { height:60px; }
   .browser-figure .figure-note { font-size:var(--fs-note); line-height:1.35; }
   .browser-figure .pano-hud { height:94px; }
-  .browser-figure .pano-hud p { font-size:9px; }
+  .browser-figure .pano-hud p { font-size:11px; }
   .browser-figure .pano-hud-head strong { font-size:14px; }
   .browser-figure .pano-title { font-size:11px; }
   .browser-figure .pano-side { width:30px; height:30px; top:calc((100% - 94px) / 2); }
@@ -1151,7 +1174,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .solution-overview .sol-legend { gap:4px 8px; }
   .solution-overview .sol-legend i { width:9px; height:7px; margin-right:3px; }
   .solution-submission { padding:6px 8px; }
-  .browser-mini .mini-grid-screen { --gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:min(calc((100cqw - var(--gap)) / 1.5), calc((100cqh - var(--gap)) / 2)); }
+  .browser-mini .mini-grid-screen { --gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:min(calc((100cqw - var(--gap)) * .75), calc((100cqh - var(--gap)) / 2)); }
   .mini-grid-screen>article { padding-top:8px; }
   .mini-grid-screen a { gap:5px; }
   .mini-grid-screen h3 { font-size:var(--fs-body); }
@@ -1274,6 +1297,11 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .vp-part { animation:vp-in var(--t-3) var(--ease) both; }
   .vp-more { animation:vp-in var(--t-2) ease-out both; }
   @keyframes vp-in { from { opacity:0; transform:translateY(8px); } }
+  /* A turned step: its picture only fades, and its words come in from the side it lies on. */
+  .vp-stage[data-way] .vp-part { animation-name:vp-fade; } .vp-stage[data-way] .vp-more { animation:none; }
+  .vp-stage[data-way] .vp-say { --from:24px; animation:vp-side var(--t-3) var(--ease) both; } .vp-stage[data-way=prev] .vp-say { --from:-24px; }
+  @keyframes vp-fade { from { opacity:0; } }
+  @keyframes vp-side { from { opacity:0; transform:translateX(var(--from)); } }
 }
 /* The words: kind and name, the line, the verdict, and a button that opens the reasons in place. */
 .vp-say { min-width:0; max-height:100%; overflow:auto; scrollbar-width:none; }
@@ -1286,7 +1314,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 .vp-result { margin-top:.9em; }
 .vp-result b { display:inline-flex; align-items:baseline; gap:.45em; padding:.3em .7em .32em; box-shadow:inset 0 0 0 2px var(--stage-ink),inset 0 0 0 4px var(--stage),inset 0 0 0 5.5px var(--stage-ink); font-size:clamp(14px,min(1.4cqw,4.8cqh),21px); font-weight:900; letter-spacing:-.01em; line-height:1.15; white-space:nowrap; rotate:-2deg; }
 .vp-result b i { font-style:normal; font-size:.8em; letter-spacing:.08em; }
-.vp-result b small { margin:0 .08em; font-size:.62em; font-weight:600; letter-spacing:0; }
+.vp-result b small { margin:0 .08em; font-size:max(11px,.62em); font-weight:600; letter-spacing:0; }
 .vp-result[data-cut] b { box-shadow:inset 0 0 0 2px var(--stage-ink); }
 /* The one way from a step into its text: the same link on every screen, at the end of the row that names the step. */
 .step-go { font-size:var(--fq-label); }

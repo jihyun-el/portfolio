@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { contracts, getWriting, metrics, miniProjects, profile, projects, sitePath, stack } from "@/lib/content";
+import { contracts, getWriting, metrics, miniProjects, profile, projects, sitePath, stackItems } from "@/lib/content";
 import { getDetail } from "@/lib/details";
 import { caseViews, metricView } from "@/lib/showcase";
 import { CommitActivity, CommitTimeline } from "@/components/history";
@@ -91,7 +91,7 @@ export function HomePage({ role, at }: { role: string; at: string }) {
       return { key: `mini/${item.id}`, group: "mini", kicker: `미니 프로젝트 · ${miniTag(item)}`, title: detail.title, links: <MiniLinks item={item} />, body: <DetailPanel detail={detail} name="미니 프로젝트" assets={assets} {...miniPictures[item.id]} /> };
     }),
     { key: "card", group: "profile", kicker: profile.name, title: "프로필", body: <Resume /> },
-    { key: "skills", group: "profile", kicker: profile.name, title: "기술 스택", body: <StackSection units={parts} /> },
+    { key: "skills", group: "profile", kicker: profile.name, title: "기술 스택", body: <StackSection /> },
     { key: "writing", group: "records", kicker: "글과 기록", title: "트러블슈팅", body: <div className="screen-writing">{writing.filter((post) => post.onHome).map((post) => <article key={post.slug}>
       <h3><Link href={`/writing/${post.slug}/`}>{post.title}</Link></h3><p>{post.excerpt}</p><Link className="read" href={`/writing/${post.slug}/`}>글 읽기<i aria-hidden="true">→</i></Link>
     </article>)}</div> },
@@ -140,7 +140,7 @@ export function HomePage({ role, at }: { role: string; at: string }) {
   // Each product's scene goes in before the first of its parts.
   const ordered = scenes.flatMap((scene, i) => { const product = scenes[i - 1]?.group === scene.group ? undefined : products.find((item) => item.group === scene.group); return product ? [product, scene] : [scene]; });
   return <ProjectBrowser name={profile.name} role={role} fields={profile.heroLines} links={profile.links}
-    mini={{ count: miniProjects.length, grid: <MiniProjectGrid compact /> }} stackCount={stack.languages.length + stack.groups.reduce((sum, group) => sum + group.items.length, 0)}
+    mini={{ count: miniProjects.length, grid: <MiniProjectGrid compact /> }} stackCount={stackItems.length}
     details={<DrawerHost inline panels={panels} routes={routes} basePath={sitePath("/").replace(/\/$/, "")} home={at} />}
     groups={groups} projects={ordered} home={sitePath(at)} />;
 }

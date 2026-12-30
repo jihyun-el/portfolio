@@ -47,6 +47,7 @@
     "part": "app",
     "repo": "app",
     "short": "모바일 앱",
+    "stack": ["Dart", "Flutter", "Riverpod", "Supabase", "PostgreSQL"],
     "home": {
       "context": "클래식 연주자를 위한 연습·커뮤니티 앱",
       "title": "iOS · Android 출시",
@@ -62,6 +63,7 @@
     "part": "pipeline",
     "repo": "pipeline",
     "short": "악보 파이프라인",
+    "stack": ["Python", "Gemini API", "verovio", "music21"],
     "home": {
       "title": "악보 한 곡 → 12개 조 · 반주 · 커서"
     },

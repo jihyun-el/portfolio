@@ -175,6 +175,20 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
     history.replaceState(history.state, "", location.pathname + location.search);
     window.dispatchEvent(new Event("portfolio:navigate"));
   };
+  // The list hands the fill from the entry that was open to the one that is: `turn` says which way it moves.
+  const order = over === "skills" ? projects.length + 1 : over ? -1 : selected === "mini" ? projects.length : projects.findIndex((item) => item.id === selected);
+  const [turn, setTurn] = useState({ order, way: "down" });
+  if (turn.order !== order) setTurn({ order, way: order > turn.order ? "down" : "up" });
+  // A mini card opens from where it lies: its place in the pane is kept for the detail that grows out of it, and for
+  // the way back. Anything else pressed outside that detail forgets it.
+  const fromCard = (event: MouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement, main = root.current?.querySelector<HTMLElement>(".browser-main"), card = target.closest("a")?.closest<HTMLElement>(".mini-grid-screen>article");
+    if (!main || target.closest(".drawer-inline,.mini-links")) return;
+    if (!card) { delete main.dataset.grow; return; }
+    const box = card.getBoundingClientRect(), pane = main.getBoundingClientRect();
+    main.style.setProperty("--from-card", `${box.top - pane.top}px ${pane.right - box.right}px ${pane.bottom - box.bottom}px ${box.left - pane.left}px`);
+    main.dataset.grow = "";
+  };
   const mark = (id: string) => ({ "aria-current": !over && selected === id ? "true" as const : undefined, "data-under": over && selected === id ? "" : undefined });
   const open = (id: string) => over === id ? "true" as const : undefined;
   // The numbered scenes: every scene but a product's own.
@@ -207,11 +221,11 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
       i === at ? "is-on" : lead && kind === lead.group ? "is-lead" : "", i > 0 && (kind !== kinds[i - 1] || !kind) ? "is-break" : ""].join(" ").trim() || undefined} />)}</span>
     <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
   </button>;
-  return <section className="wrap project-browser" id="about" ref={root} aria-label="소개와 대표 프로젝트">
+  return <section className="wrap project-browser" id="about" ref={root} onClickCapture={fromCard} aria-label="소개와 대표 프로젝트">
     <noscript><style>{"html:has(.project-browser){overflow:auto}.project-browser{height:auto}.browser-scenes>article[hidden]{display:grid!important}.browser-scenes>article{min-height:700px;margin-bottom:40px}.browser-main{overflow:visible}"}</style></noscript>
     <aside className="browser-side">
       <div className="browser-identity"><div className="browser-id-row"><h1><a className="browser-home" href={home} onClick={goHome}>{name}<NameMark /></a></h1><ThemeToggle /></div><p><a className="browser-cv" href="#card" aria-current={open("card")}>{role}<b>프로필<svg className="cv-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M1.2 6.8h11.6L8.4 1.4" /></svg></b></a></p><p className="browser-fields">{fields.join(" · ")}</p>{peek}</div>
-      <nav className="browser-choices" id="browser-list" aria-label="대표 프로젝트 선택">
+      <nav className="browser-choices" id="browser-list" data-turn={turn.way} aria-label="대표 프로젝트 선택">
         {entries}
         <a href="#mini" {...mark("mini")} aria-controls="featured-mini" onClick={(event) => choose(event, "mini")}>
           <span className="browser-no num">{no(numbered.length)}</span><b>미니 프로젝트</b><em>{mini.count}개 프로젝트</em>

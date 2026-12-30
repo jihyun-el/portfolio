@@ -1,4 +1,4 @@
-import { cases, getUnitDoc, getWriting, history, metrics, profile, projects, stack, type Case, type Project, type UnitWork } from "@/lib/content";
+import { cases, getUnitDoc, getWriting, history, metrics, profile, projects, type Case, type Project, type UnitWork } from "@/lib/content";
 
 export type MetricView = { value: string; unit?: string; label: string };
 export type Comparison = { label: string; before: number; after: number; unit: string; digits: number; delta?: "pp"; lowerIsBetter: boolean };
@@ -52,8 +52,6 @@ export function caseViews(): CaseView[] {
     const part = project.parts?.find((entry) => entry.id === item.part);
     const repo = history.repositories.find((entry) => entry.id === item.repo)!;
     const doc = getUnitDoc(item.projectId, item.part);
-    // Without its own stack line a unit lists what stack.json records for it: languages first.
-    const used = stack.groups.flatMap((group) => group.items).filter((tech) => tech.projectId === item.projectId && tech.part === item.part);
     return {
       id: item.id, projectId: item.projectId, part: item.part, short: item.short, home: item.home, fold: item.fold ?? false, lead: item.lead ?? [], anchor: `part-${item.id}`,
       // The unit whose result is the release carries the project's store listings next to it; a project without parts
@@ -61,7 +59,7 @@ export function caseViews(): CaseView[] {
       store: (item.results?.includes("release") || !project.parts?.length) && project.links?.length ? { short: project.short, links: project.links } : undefined,
       title: item.title ?? part!.title,
       tag: `${span(repo.firstDate, repo.lastDate)} · ${ko(repo.authorCommits)}커밋`,
-      stack: item.stack ?? [...new Set(used.map((tech) => tech.language)), ...used.map((tech) => tech.name)],
+      stack: item.stack,
       overview: doc.overview, work: doc.work, result: doc.result, hardest: item.hardest ?? [],
       troubles: (item.troubles ?? []).map((slug) => {
         const post = posts.find((entry) => entry.slug === slug);

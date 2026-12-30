@@ -55,12 +55,10 @@ export type Project = {
 };
 
 export type Writing = { slug: string; title: string; excerpt: string; body: string; onHome: boolean };
-// A technology belongs to a unit of a main project (`projectId`, `part`) or to a mini project (`mini`).
-export type StackEntry = { name: string; icon?: string; description: string; projectId?: string; part?: string; mini?: string };
-export type Language = StackEntry & { group: string };
-export type Technology = StackEntry & { language: string; mode?: string };
-export type StackGroup = { title: string; tier: "main" | "sub" | "tool"; items: Technology[] };
-export type Stack = { languages: Language[]; groups: StackGroup[] };
+// The stack as a table: a section is a row, a level a column (`levels`, from the technologies that led the work to those
+// tried in a part of it), `use` says where it was used, and under a technology stands what was used through it. The 프로필 lists the `primary` languages.
+export type StackItem = { name: string; icon: string; level: string; primary?: boolean; use?: string; under?: { name: string; icon: string }[] };
+export type Stack = { levels: string[]; sections: { title: string; note?: string; items: StackItem[] }[] };
 export type Milestone = { sha: string; date: string; title: string; description: string };
 export type HistoryRepository = { id: string; projectId: string; title: string; branch: string; branches?: { name: string; snapshot: string; commits: number; authorCommits: number }[]; scopeNote: string; snapshot: string; commits: number; authorCommits: number; firstDate: string; lastDate: string; months: { month: string; count: number }[]; milestones: Milestone[] };
 export type History = { author: string; method: string; months: string[]; repositories: HistoryRepository[] };
@@ -68,7 +66,7 @@ export type Metrics = { engine: { frontendBeforeMs: number; frontendAfterMs: num
 // The head of a unit's home scene: the problem it answers or what it is, its largest line, the line
 // under it, and metric keys shown small.
 export type CaseHome = { problem?: string; context?: string; title: string; sub?: string; stats?: string[] };
-export type Case = { id: string; projectId: string; part?: string; repo: string; title?: string; short: string; home?: CaseHome; fold?: boolean; lead?: string[]; stack?: string[]; hardest?: { title: string; body: string }[]; troubles?: string[]; metrics: string[]; results?: string[] };
+export type Case = { id: string; projectId: string; part?: string; repo: string; title?: string; short: string; home?: CaseHome; fold?: boolean; lead?: string[]; stack: string[]; hardest?: { title: string; body: string }[]; troubles?: string[]; metrics: string[]; results?: string[] };
 export type UnitWork = { label: string; line: string; body: string; anchor?: string };
 export type UnitDoc = { overview: string; work: UnitWork[]; result?: UnitWork };
 export type ContractStage = { id: string; owner: "app" | "engine"; name: string; rate: string; handoff?: { direction: "to-engine" | "to-app" | "both"; label: string }; input: string; output: string; rule: string };
@@ -82,6 +80,7 @@ const directory = path.join(process.cwd(), "content");
 export const profile: Profile = JSON.parse(fs.readFileSync(path.join(directory, "profile.json"), "utf8"));
 export const projects: Project[] = JSON.parse(fs.readFileSync(path.join(directory, "projects.json"), "utf8"));
 export const stack: Stack = JSON.parse(fs.readFileSync(path.join(directory, "stack.json"), "utf8"));
+export const stackItems = stack.sections.flatMap((section) => section.items);
 export const history: History = JSON.parse(fs.readFileSync(path.join(directory, "history.json"), "utf8"));
 export const metrics: Metrics = JSON.parse(fs.readFileSync(path.join(directory, "metrics.json"), "utf8"));
 export const cases: Case[] = JSON.parse(fs.readFileSync(path.join(directory, "cases.json"), "utf8"));

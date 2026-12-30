@@ -77,14 +77,16 @@ export type StepPart<P> = { name: string; Part: (props: P & { open: (part: numbe
 // `scene` names the screen, so a detail that opens over it knows which step was showing; with `project`, the address
 // of that detail, every step carries the link into its text.
 export function StepParts<P extends object>({ parts, props, label, scene, project }: { parts: StepPart<P>[]; props: P; label: string; scene?: string; project?: string }) {
-  const [current, setCurrent] = useState(0), [visit, setVisit] = useState(0);
+  // `way` is the side a step's words come in from: the right for a later step, the left for an earlier one.
+  const [{ current, way }, setStep] = useState({ current: 0, way: "" }), [visit, setVisit] = useState(0);
+  const setCurrent = useCallback((to: number) => setStep((now) => ({ current: to, way: to > now.current ? "next" : to < now.current ? "prev" : now.way })), []);
   const root = useRef<HTMLDivElement>(null), nav = useRef<HTMLOListElement>(null), press = useRef<number | null>(null), turned = useRef(false), stage = useRef<HTMLDivElement>(null);
   useSceneMiddle(stage);
   const count = parts.length;
-  const go = useCallback((step: number) => setCurrent((i) => (i + step + count) % count), [count]);
+  const go = useCallback((step: number) => setStep((now) => ({ current: (now.current + step + count) % count, way: step > 0 ? "next" : "prev" })), [count]);
   useEffect(() => { if (scene) setSceneStep(scene, String(current).padStart(2, "0")); }, [scene, current]);
   // Leaving the screen sends it back to its first step, with the step's picture drawn afresh.
-  useSceneLeave(() => { setCurrent(0); setVisit((n) => n + 1); if (nav.current) nav.current.scrollLeft = 0; });
+  useSceneLeave(() => { setStep({ current: 0, way: "" }); setVisit((n) => n + 1); if (nav.current) nav.current.scrollLeft = 0; });
 
   // On a phone the tab row scrolls sideways; after a turn it brings the open tab into view, sideways only, so the
   // page itself never moves. The first render leaves it where it is.
@@ -126,7 +128,7 @@ export function StepParts<P extends object>({ parts, props, label, scene, projec
   // How many tabs a chapter covers: from its first step to the next chapter's.
   const span = (i: number) => { let n = 1; while (i + n < count && !parts[i + n].group) n++; return n; };
   return <div className="vp" ref={root} role="group" aria-label={label}>
-    <div className="vp-stage" ref={stage} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { press.current = null; }}>
+    <div className="vp-stage" data-way={way || undefined} ref={stage} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { press.current = null; }}>
       {prevSide}
       <Shown.Provider value={scene && project ? { project, scene, step: pad(current) } : null}><Facts.Provider value={facts(parts[current])}><Part key={`${visit}-${current}`} {...props} open={setCurrent} /></Facts.Provider></Shown.Provider>
       {nextSide}

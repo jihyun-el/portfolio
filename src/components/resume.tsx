@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { metrics, profile, sitePath, stack, type ResumeBar } from "@/lib/content";
+import { metrics, profile, sitePath, stackItems, type ResumeBar } from "@/lib/content";
 import { Logo } from "@/components/stack-section";
 import { Line } from "@/components/unit-card";
 
@@ -73,12 +73,13 @@ export function Resume() {
   // right: the label, then the value with its dates stepping back. The mark sits in the term, as a list term holds only
   // terms and details.
   const now = education.find((item) => item.bar?.tone === "plan"), lead = experiences.find((item) => item.bar?.tone === "ink");
+  const primary = stackItems.filter((item) => item.primary);
   const term = (label: string, marks: ReactNode) => <dt><span className="cv-meta-marks" aria-hidden="true">{marks}</span><span className="cv-meta-label">{label}</span></dt>;
   return <article className="cv" aria-label="프로필">
     <dl className="cv-meta">
       {now && <div>{term("현재", <Mark name={now.mark} />)}<dd>{now.bar?.label ?? now.title}<span className="cv-meta-when"><span className="num">{shown(now.to)}</span> {now.detail}</span></dd></div>}
       {lead && <div>{term("이전", <Mark name={lead.mark} />)}<dd>{lead.title}<span className="cv-meta-when num">{shown(lead.from)} ~ {shown(lead.to)}</span></dd></div>}
-      <div>{term("주력 언어", stack.languages.map((language) => <Logo key={language.name} icon={language.icon} />))}<dd>{stack.languages.map((language) => language.name).join(" · ")}</dd></div>
+      <div>{term("주력 언어", primary.map((language) => <Logo key={language.name} icon={language.icon} />))}<dd>{primary.map((language) => language.name).join(" · ")}</dd></div>
     </dl>
     <Timeline work={placed(experiences)} study={placed(education)} />
     <div className="cv-cols">

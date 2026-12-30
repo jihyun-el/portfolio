@@ -29,23 +29,20 @@ for (const item of miniProjects) {
   if (!fs.existsSync(path.join(content, "mini", `${item.id}.md`))) throw new Error(`${item.id}: mini project Markdown missing`);
   miniIds.add(item.id);
 }
-// Every technology names the language it was used through; a unit's stack line lists languages first.
-if (!Array.isArray(stack.languages) || !stack.languages.length || !Array.isArray(stack.groups) || !stack.groups.length) throw new Error("stack.json needs languages and groups");
-const technologies = new Set(), languages = new Set(stack.languages.map(item => item.name));
-const stackEntries = [...stack.languages, ...stack.groups.flatMap(group => group.items ?? [])];
-for (const group of stack.groups) {
-  if (!group.title || !["main", "sub", "tool"].includes(group.tier) || !Array.isArray(group.items) || !group.items.length) throw new Error(`Stack group is incomplete: ${group.title}`);
-  for (const item of group.items) if (!languages.has(item.language)) throw new Error(`${item.name}: language must be one of ${[...languages].join(", ")}`);
-}
-for (const language of stack.languages) if (!stack.groups.some(group => group.title === language.group)) throw new Error(`${language.name}: group must be a stack group title`);
+// The stack is a table: each field lists its technologies with a level, and under a technology what was used through it.
 const brandIcons = JSON.parse(fs.readFileSync(path.join(root, "src/lib/brand-icons.json"), "utf8"));
+if (!stack.levels?.length || !stack.sections?.length || stack.sections.some(section => !section.title || !section.items?.length)) throw new Error("stack.json needs levels and titled sections with items");
+const stackEntries = stack.sections.flatMap(section => section.items), technologies = new Set();
+if (!stackEntries.some(item => item.primary)) throw new Error("stack.json needs a primary language for the profile");
 for (const item of stackEntries) {
-  if (item.icon && !brandIcons[item.icon]) throw new Error(`${item.name}: no logo named ${item.icon} in src/lib/brand-icons.json`);
-  // A technology belongs to a main project's unit, or to a mini project (`mini`), never both.
-  const project = projects.find(project => project.id === item.projectId);
-  if (!item.name || !item.description || technologies.has(item.name) || Boolean(project) === miniIds.has(item.mini)) throw new Error(`Invalid stack entry: ${item.name}`);
-  if (item.part && !project?.parts?.some(part => part.id === item.part)) throw new Error(`Invalid stack project part: ${item.name}`);
-  technologies.add(item.name);
+  if (!item.name || !stack.levels.includes(item.level)) throw new Error(`Invalid stack entry: ${item.name}`);
+  // The last column names what was only tried, so it alone may leave out where it was used.
+  if (!item.use && item.level !== stack.levels.at(-1)) throw new Error(`${item.name}: say where it was used`);
+  for (const { name, icon } of [item, ...item.under ?? []]) {
+    if (!brandIcons[icon]) throw new Error(`${name}: no logo named ${icon} in src/lib/brand-icons.json`);
+    if (technologies.has(name)) throw new Error(`Stack lists ${name} twice`);
+    technologies.add(name);
+  }
 }
 const repositories = new Set();
 for (const repo of history.repositories) {
@@ -113,7 +110,7 @@ for (const item of cases) {
   if (item.part ? !project.parts?.some(part => part.id === item.part) : !item.title) throw new Error(`${item.id}: case needs a project part or its own title`);
   if (!history.repositories.some(repo => repo.id === item.repo && repo.projectId === item.projectId)) throw new Error(`${item.id}: unknown history repository`);
   if (!item.short || ![undefined, true, false].includes(item.fold)) throw new Error(`${item.id}: missing short label or invalid fold`);
-  if (item.stack && (!Array.isArray(item.stack) || !item.stack.length)) throw new Error(`${item.id}: stack must list at least one technology`);
+  if (!Array.isArray(item.stack) || !item.stack.length) throw new Error(`${item.id}: stack must list at least one technology`);
   for (const hard of item.hardest ?? []) if (!hard.title || !hard.body) throw new Error(`${item.id}: a hardest item needs a title and a body`);
   for (const slug of item.troubles ?? []) if (!fs.existsSync(path.join(content, "writing", `${slug}.md`))) throw new Error(`${item.id}: unknown writing ${slug}`);
   // A unit may show no number of its own (the pipeline's only one was withdrawn); any it names must be known.
@@ -134,9 +131,6 @@ for (const item of cases) {
   // `lead` names the work lines the home card shows first; the rest waits behind one line. A folded unit has no lead.
   if (item.lead && (item.fold || !Array.isArray(item.lead) || !item.lead.length || item.lead.some(label => label === "결과" || !labels.has(label)))) throw new Error(`${item.id}: lead must list ## labels of the unit, and not be combined with fold`);
   caseIds.add(item.id);
-}
-for (const tech of stackEntries) {
-  if (!tech.mini && !cases.some(item => item.projectId === tech.projectId && item.part === tech.part)) throw new Error(`No case covers technology ${tech.name}`);
 }
 for (const key of profile.stats) if (!cases.some(item => item.metrics.includes(key))) throw new Error(`Home stat ${key} belongs to no case`);
 const matrixKeys = new Set(metrics.vqa.matrix.map(row => `${row.size}-${row.pixels}`));
