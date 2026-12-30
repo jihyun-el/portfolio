@@ -5,7 +5,7 @@ import { getDetail } from "@/lib/details";
 import { caseViews, metricView } from "@/lib/showcase";
 import { CommitActivity, CommitTimeline } from "@/components/history";
 import { StackSection } from "@/components/stack-section";
-import { MiniProjectGrid, miniTag } from "@/components/mini-projects";
+import { MiniLinks, MiniProjectGrid, miniTag } from "@/components/mini-projects";
 import { ProjectBrowser } from "@/components/project-browser";
 import { ProjectLinks } from "@/components/project-links";
 import { SignalChainSection } from "@/components/signal-chain-section";
@@ -88,7 +88,7 @@ export function HomePage({ role, at }: { role: string; at: string }) {
     ...writing.map((post): DrawerPanel => ({ key: `writing/${post.slug}`, group: "writing", kicker: "트러블슈팅", title: post.title, body: <Markdown>{post.body}</Markdown> })),
     ...miniProjects.map((item): DrawerPanel => {
       const detail = getDetail(`mini-${item.id}`);
-      return { key: `mini/${item.id}`, group: "mini", kicker: `미니 프로젝트 · ${miniTag(item)}`, title: detail.title, body: <DetailPanel detail={detail} name="미니 프로젝트" assets={assets} {...miniPictures[item.id]} /> };
+      return { key: `mini/${item.id}`, group: "mini", kicker: `미니 프로젝트 · ${miniTag(item)}`, title: detail.title, body: <DetailPanel detail={detail} name="미니 프로젝트" assets={assets} more={<MiniLinks item={item} />} {...miniPictures[item.id]} /> };
     }),
     { key: "card", group: "profile", kicker: profile.name, title: "프로필", body: <Resume /> },
     { key: "skills", group: "profile", kicker: profile.name, title: "기술 스택", body: <StackSection units={parts} /> },

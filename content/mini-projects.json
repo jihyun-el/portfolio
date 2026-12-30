@@ -7,7 +7,9 @@
     "role": "마스킹 모델 담당",
     "summary": "컴퓨터의 글을 검색해 외부 모델에 묻는 앱에서, 찾은 글이 나가기 전에 개인정보를 가리는 모델을 학습해 넣었다. 규칙만으로는 95개 중 82개가 나가던 시험 문서에서 0개가 됐다.",
     "tags": ["PyTorch", "Transformers", "ONNX Runtime"],
-    "thumb": "desk-assistant"
+    "thumb": "desk-assistant",
+    "links": [{ "label": "GitHub", "url": "https://github.com/jihyun-el/korean-pii-masking" }],
+    "linksNote": "학습 · 평가 코드와 실행 예제"
   },
   {
     "id": "mirror-pose",

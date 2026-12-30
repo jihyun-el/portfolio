@@ -4,11 +4,17 @@ import { getMiniBody, miniProjects, type MiniProject } from "@/lib/content";
 import { MarkdownWithFigures } from "@/components/project-detail";
 import { MaskThumb } from "@/components/mask-threshold";
 import { MirrorPoseThumb } from "@/components/mirror-pose-figure";
+import { ProjectLinks } from "@/components/project-links";
 
 // Card pictures, by the `thumb` name in content/mini-projects.json.
 const thumbs: Record<string, ComponentType> = { "desk-assistant": () => <MaskThumb count />, "mirror-pose": MirrorPoseThumb };
 
 export const miniTag = (item: MiniProject) => [item.period, item.program, item.role].filter(Boolean).join(" · ");
+
+// The public pages of a mini project with what is found there, the same under its detail's period and on its own page.
+export function MiniLinks({ item }: { item: MiniProject }) {
+  return item.links?.length ? <div className="mini-links"><ProjectLinks project={{ short: item.title, links: item.links }} named />{item.linksNote && <span>{item.linksNote}</span>}</div> : null;
+}
 
 // Short projects outside the two main ones: a quiet row of cards. Like a troubleshooting post, a card
 // opens in the drawer and has its own page for links that arrive from outside.

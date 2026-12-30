@@ -122,12 +122,13 @@ function Note({ item }: { item: Detail["reflection"][number] }) {
   </article>;
 }
 
-export function DetailPanel({ detail, name, kind, assets, top, intros = {}, figures = {}, unitFigures = {}, commits }: {
+export function DetailPanel({ detail, name, kind, assets, top, more, intros = {}, figures = {}, unitFigures = {}, commits }: {
   detail: Detail; name: string; kind: SymbolKind; assets: SymbolAssets;
   // The picture the whole detail opens under, across the pane (`top`); pictures for a card, by card ID: one under its
   // line (`intros`), one with its result (`figures`); a picture at the head of an opened unit, by unit ID
-  // (`unitFigures`); and the project whose verified commits join the process by date (`commits`).
-  top?: ReactNode; intros?: Record<string, ReactNode>; figures?: Record<string, ReactNode>; unitFigures?: Record<string, ReactNode>; commits?: string;
+  // (`unitFigures`); its public pages, under the period (`more`); and the project whose verified commits join the
+  // process by date (`commits`).
+  top?: ReactNode; more?: ReactNode; intros?: Record<string, ReactNode>; figures?: Record<string, ReactNode>; unitFigures?: Record<string, ReactNode>; commits?: string;
 }) {
   const posts = getWriting(), structure = structureOrder(detail), development = developmentOrder(detail);
   const inCards = new Set(detail.cards.flatMap((card) => card.result.metricIds)), ranked = detail.cards.some((card) => card.core);
@@ -194,6 +195,7 @@ export function DetailPanel({ detail, name, kind, assets, top, intros = {}, figu
       <h3 className="dv-h">개발 범위</h3>
       <p className="dv-sentence">{detail.sentence}</p>
       <p className="dv-period num">{detail.period}</p>
+      {more}
       <dl className="dv-rows">{SCOPE.filter(([key]) => detail.scope[key].length > 0).map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{detail.scope[key].map((line) => <p key={line}>{line}</p>)}</dd></div>)}</dl>
     </>}
     verify={detail.validation.length > 0 && <section className="dv-sec" id={`${detail.id}-validation`} aria-label="검증">

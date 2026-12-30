@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { miniProjects } from "@/lib/content";
-import { MiniProjectBody, miniTag } from "@/components/mini-projects";
+import { MiniLinks, MiniProjectBody, miniTag } from "@/components/mini-projects";
 
 // The standalone page for links that point straight at a mini project. From the home page the same
 // content opens in a drawer instead (see components/drawer.tsx).
@@ -17,5 +17,5 @@ export default async function MiniProjectPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const item = miniProjects.find((entry) => entry.id === id);
   if (!item) notFound();
-  return <article className="article"><Link className="back-link" href="/#mini">미니 프로젝트</Link><header className="article-header"><h1>{item.title}</h1><p>{miniTag(item)}</p></header><MiniProjectBody item={item} /></article>;
+  return <article className="article"><Link className="back-link" href="/#mini">미니 프로젝트</Link><header className="article-header"><h1>{item.title}</h1><p>{miniTag(item)}</p><MiniLinks item={item} /></header><MiniProjectBody item={item} /></article>;
 }
