@@ -989,17 +989,27 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 .solution-submission .solution-alt { font-size:clamp(9px,1.5cqh,12px); }
 /* The columns rise in order, the way the score did. */
 
-/* The mini collection is a grid of upright cards, two wide by three tall: three across on a wide screen, two on a
-   small one. A place without a project stays empty; only real entries are shown. */
-.browser-mini .mini-grid-screen { --gap:clamp(14px,2cqw,24px); --card:min(calc((100cqw - 2 * var(--gap)) / 3),calc(100cqh / 1.5)); height:100%; grid-template-columns:repeat(3,var(--card)); grid-auto-rows:calc(var(--card) * 1.5); justify-content:start; gap:var(--gap); overflow:hidden auto; scrollbar-width:none; }
+/* The mini collection is a grid of upright cards, two wide by three tall. A card stays near one size in every window,
+   225 to 265px wide: it stretches a little to fill the row, and a wider window gets one more column (--n) instead of a
+   bigger card. It is never taller than the pane, so a first row is always seen whole; more rows scroll. A place without
+   a project stays empty; only real entries are shown. A phone has two across. */
+.browser-mini .mini-grid-screen { --gap:clamp(14px,2cqw,24px); --n:2; --card:min(265px,calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)),calc(100cqh / 1.5)); height:100%; grid-template-columns:repeat(var(--n),var(--card)); grid-auto-rows:calc(var(--card) * 1.5); justify-content:start; gap:var(--gap); overflow:hidden auto; scrollbar-width:none; }
+@container (min-width:703px) { .browser-mini .mini-grid-screen { --n:3; } }
+@container (min-width:954px) { .browser-mini .mini-grid-screen { --n:4; } }
+@container (min-width:1213px) { .browser-mini .mini-grid-screen { --n:5; } }
+@container (min-width:1470px) { .browser-mini .mini-grid-screen { --n:6; } }
+@container (min-width:1719px) { .browser-mini .mini-grid-screen { --n:7; } }
+@container (min-width:1968px) { .browser-mini .mini-grid-screen { --n:8; } }
+@container (min-width:2217px) { .browser-mini .mini-grid-screen { --n:9; } }
 .mini-grid-screen>article { min-height:0; padding-top:12px; border-top:2px solid var(--stage-ink); }
 .mini-grid-screen a { gap:7px; }
 .mini-grid-screen .mini-thumb { flex:1; min-height:0; width:100%; }
 .mini-grid-screen .mini-thumb svg { height:100%; }
 .mini-grid-screen .pr-tag { font-size:var(--fs-note); }
-.mini-grid-screen h3 { font-size:var(--fs-part); line-height:1.25; }
+.mini-grid-screen h3 { font-size:clamp(16px,calc(var(--card) * .095),21px); line-height:1.25; }
 .mini-grid-screen .mini-summary { display:none; }
-.mini-grid-screen .mini-tags { font-size:var(--fs-note); }
+/* Two lines are kept for the names, so the pictures and titles of a row stay level. */
+.mini-grid-screen .mini-tags { min-height:2lh; font-size:var(--fs-note); }
 .mini-grid-screen .read { font-size:var(--fs-label); }
 
 /* Details slide inside the right pane. The rail is never covered or modal. */
