@@ -18,9 +18,9 @@
     { "title": "언어", "items": [
       {"name":"Python","icon":"python","level":"주력","primary":true,"use":"모델 학습 · 반주 엔진"},
       {"name":"Dart","icon":"dart","level":"주력","primary":true,"use":"모바일 앱"},
-      {"name":"Rust","icon":"rust","level":"활용","use":"실시간 반주 엔진"},
       {"name":"TypeScript","icon":"typescript","level":"활용","use":"앱 결제 서버"},
-      {"name":"JavaScript","icon":"javascript","level":"활용","use":"기업 추천 화면"}
+      {"name":"JavaScript","icon":"javascript","level":"활용","use":"기업 추천 화면"},
+      {"name":"Rust","icon":"rust","level":"경험"}
     ] },
     { "title": "Frontend", "note": "모바일 · 웹", "items": [
       {"name":"Flutter","icon":"flutter","level":"주력","use":"ClassicMate iOS · Android 앱","under":[{"name":"Riverpod","icon":"riverpod"}]},
