@@ -14,7 +14,7 @@ export const DrawerBack = createContext<(() => void) | null>(null);
 const PHONE = "(max-width:680px)";
 const onPhone = (change: () => void) => { const media = window.matchMedia(PHONE); media.addEventListener("change", change); return () => media.removeEventListener("change", change); };
 
-// With `inline`, project and writing details slide into the home's right pane.
+// With `inline`, project details and records slide into the home's right pane.
 // Closing reveals the selected overview again. The key lives in the URL hash
 // (#classicmate/engine), which makes a drawer shareable and lets Back close it.
 // Links to the standalone pages are caught here, so they still work without JavaScript.
@@ -27,9 +27,6 @@ export function DrawerHost({ panels, basePath, routes, inline = false, home = "/
   const [leaving, setLeaving] = useState(false);
   const [target, setTarget] = useState<string | null>(null);
   const pushed = useRef(false), returnFocus = useRef<HTMLElement | null>(null), returnHash = useRef("");
-  // A post opened from inside a detail goes back to that detail, at the part the reader was on: `from` holds that
-  // place while the post is open.
-  const from = useRef<{ key: string; part: string | null } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null), closeRef = useRef<HTMLButtonElement>(null);
   const phone = useSyncExternalStore(onPhone, () => window.matchMedia(PHONE).matches, () => false) && inline;
   const byKey = useRef(new Map(panels.map((panel) => [panel.key, panel])));
@@ -58,8 +55,8 @@ export function DrawerHost({ panels, basePath, routes, inline = false, home = "/
       const anchor = fragment && key !== `${id}/${fragment}` ? fragment : null;
       return byKey.current.has(key) ? [key, anchor] : null;
     }
-    // A troubleshooting post or a mini project: the drawer key is the page address itself.
-    const page = path.match(/^\/((?:writing|mini)\/[a-z0-9-]+)\/?$/);
+    // A mini project: the drawer key is the page address itself.
+    const page = path.match(/^\/(mini\/[a-z0-9-]+)\/?$/);
     return page && byKey.current.has(page[1]) ? [page[1], null] : null;
   }, [basePath, routes, home]);
 
@@ -75,15 +72,6 @@ export function DrawerHost({ panels, basePath, routes, inline = false, home = "/
   }, []);
 
   const close = useCallback(() => {
-    const place = from.current;
-    from.current = null;
-    if (place && byKey.current.has(place.key)) {
-      history.replaceState(history.state, "", `#${place.key}`);
-      window.dispatchEvent(new Event("portfolio:navigate"));
-      setTarget(place.part);
-      setOpenKey(place.key);
-      return;
-    }
     if (pushed.current) { pushed.current = false; history.back(); }
     else { history.replaceState(history.state, "", location.pathname + location.search); setOpenKey(null); }
   }, []);
@@ -92,7 +80,7 @@ export function DrawerHost({ panels, basePath, routes, inline = false, home = "/
   useEffect(() => {
     const sync = () => {
       const key = decodeURIComponent(location.hash.slice(1)), found = byKey.current.has(key);
-      if (!found) { pushed.current = false; from.current = null; }
+      if (!found) pushed.current = false;
       setTarget(null);
       setOpenKey(found ? key : null);
     };
@@ -111,10 +99,6 @@ export function DrawerHost({ panels, basePath, routes, inline = false, home = "/
       if (!link || link.target === "_blank") return;
       const found = keyFor(link.href);
       if (!found) return;
-      const detail = link.closest<HTMLElement>(".drawer .dv"), here = decodeURIComponent(location.hash.slice(1));
-      // From a post to another post the place is kept; a post opened from anywhere else has no detail to go back to.
-      if (found[0].startsWith("writing/") && detail && byKey.current.has(here)) from.current = { key: here, part: link.closest("[data-spy]")?.id ?? null };
-      else if (!found[0].startsWith("writing/") || !here.startsWith("writing/")) from.current = null;
       event.preventDefault();
       event.stopPropagation();
       open(found[0], found[1]);

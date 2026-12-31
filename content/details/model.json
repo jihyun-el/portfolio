@@ -292,10 +292,6 @@
     { "id": "model-reflection-data", "step": "04", "stepName": "학습 데이터", "lead": "프로 성악가에 편중된 학습 목소리", "body": "학습 데이터는 가곡 실연 녹음이라 프로 성악가의 목소리뿐이다. 아마추어 목소리와 다르다는 것을 알았지만, 빠른 실험을 위해 이 절충을 택했다. 남은 한계도 같은 곳에 있다. 창법이 가곡에 편중돼 다른 창법으로의 일반화가 약하고, 학습 · 평가에 쓴 기기의 폭이 좁다.", "sources": ["s-mdl-usable", "s-mdl-user"] },
     { "id": "model-reflection-midrange", "step": "07", "stepName": "평가", "lead": "남은 약점: 반주에 가려지는 중음역", "body": "노래 검출은 반주가 목소리를 가리는 중음역에서 가장 약하다. 13곡을 깨끗한 입력과 에코가 섞인 입력으로 나눠 측정하자, 깨끗한 입력에서는 떨어지지 않고 에코가 섞인 입력에서만 떨어졌다. 원인이 모델 용량이나 정답이 아니라 입력이므로, 다음 개선은 큰 모델이 아니라 참조 반주를 노래 유무 판단에 더 쓰는 입력 쪽이다.", "sources": ["s-mdl-panel", "s-mdl-voicing"] }
   ],
-  "links": [
-    { "label": "10ms마다 기기에서 실행되는 음높이 모델 설계", "href": "/writing/realtime-model-design/", "purpose": "입력 표현 · 모델 구조 · 기기 추론" },
-    { "label": "반주 엔진", "href": "/projects/classicmate/#engine", "purpose": "이 모델의 출력을 관측으로 쓰는 악보 추종과 반주" }
-  ],
   "sources": ["s-mdl-observation", "s-mdl-aec", "s-mdl-separation", "s-mdl-redefine", "s-mdl-architecture", "s-mdl-probe", "s-mdl-deploy", "s-mdl-reference", "s-mdl-ab", "s-mdl-dataset", "s-mdl-coverage", "s-mdl-echo", "s-mdl-real-mix", "s-mdl-loss", "s-mdl-eval-teacher", "s-mdl-heldout", "s-mdl-panel", "s-mdl-voicing", "s-mdl-usable", "s-mdl-user"],
   "highlights": ["model-unit-probe", "model-unit-reference"],
   "units": [

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getWriting, history, sitePath, type Writing } from "@/lib/content";
+import { history, sitePath } from "@/lib/content";
 import { developmentOrder, structureOrder, type Detail, type DetailCard, type DetailLink, type DetailMetric, type DetailUnit } from "@/lib/details";
 import { Markdown } from "@/components/markdown";
 import { DetailView, type DetailLogEntry, type DetailPart, type DetailStep, type DetailUnitView } from "@/components/detail-view";
@@ -31,11 +31,8 @@ const Prose = ({ children }: { children: string }) => <Markdown>{children.replac
 const number = (value: number | string) => (typeof value === "number" && Number.isInteger(value) ? value.toLocaleString("ko-KR") : String(value));
 
 // A link to a post is named by the post's own title, so the name read here is the one found there.
-function Links({ links, posts }: { links: DetailLink[]; posts: Writing[] }) {
-  return <ul className="dv-links">{links.map((link) => {
-    const post = posts.find((item) => link.href === `/writing/${item.slug}/`);
-    return <li key={link.href}><a href={link.href.startsWith("/") ? sitePath(link.href) : link.href}>{post?.title ?? link.label}</a><span>{link.purpose}</span></li>;
-  })}</ul>;
+function Links({ links }: { links: DetailLink[] }) {
+  return <ul className="dv-links">{links.map((link) => <li key={link.href}><a href={link.href.startsWith("/") ? sitePath(link.href) : link.href}>{link.label}</a><span>{link.purpose}</span></li>)}</ul>;
 }
 
 // The papers a card draws on are a note under its own sentence, smaller and quieter than the text, so what was written
@@ -79,9 +76,9 @@ function Mark({ step, name }: { step: string; name: string }) {
 // its line and its result; pressing anywhere on such a card opens it, and the mark under it says so (`folded`).
 // A card is headed by its line by date where it is read by date (`byDate`), else by its line in the structure; `anchor`
 // is its ID on the page, which differs for the copy by date of a card that also sits in a unit.
-function Card({ card, metrics, posts, intro, figure, folded, coreLabel, byDate, anchor = card.id }: { card: DetailCard; metrics: DetailMetric[]; posts: Writing[]; intro?: ReactNode; figure?: ReactNode; folded: boolean; coreLabel: string; byDate: boolean; anchor?: string }) {
+function Card({ card, metrics, intro, figure, folded, coreLabel, byDate, anchor = card.id }: { card: DetailCard; metrics: DetailMetric[]; intro?: ReactNode; figure?: ReactNode; folded: boolean; coreLabel: string; byDate: boolean; anchor?: string }) {
   const [when, development] = dateOf(card.lead.development);
-  const rows = <CardRows card={card} metrics={metrics} posts={posts} figure={figure} />;
+  const rows = <CardRows card={card} metrics={metrics} figure={figure} />;
   return <article className="dv-card" id={anchor} data-card={card.id} data-spy="" data-step={card.step} data-core={card.core ? "" : undefined} data-principle={card.principle ? "" : undefined} data-fold={folded ? "" : undefined}>
     <header className="dv-card-h">
       {/* The bar a card starts under: its step and its date. Where one bar stands, a new card has begun. */}
@@ -94,7 +91,7 @@ function Card({ card, metrics, posts, intro, figure, folded, coreLabel, byDate, 
   </article>;
 }
 
-function CardRows({ card, metrics, posts, figure }: { card: DetailCard; metrics: DetailMetric[]; posts: Writing[]; figure?: ReactNode }) {
+function CardRows({ card, metrics, figure }: { card: DetailCard; metrics: DetailMetric[]; figure?: ReactNode }) {
   return <dl className="dv-rows">
     <div><dt>문제와 원인</dt><dd><Prose>{card.problem}</Prose><Prose>{card.cause}</Prose></dd></div>
     <div><dt>시도와 결정</dt><dd>
@@ -108,7 +105,7 @@ function CardRows({ card, metrics, posts, figure }: { card: DetailCard; metrics:
       {figure}
       {card.result.current && <p>{card.result.current}</p>}
     </dd></div>
-    {card.links.length > 0 && <div><dt>관련 글</dt><dd><Links links={card.links} posts={posts} /></dd></div>}
+    {card.links.length > 0 && <div><dt>관련 항목</dt><dd><Links links={card.links} /></dd></div>}
     {card.borrowed && <div><dt>참조한 기법과 변경점</dt><dd><p>{card.borrowed.summary}</p>{card.borrowed.links.length > 0 && <References links={card.borrowed.links} />}</dd></div>}
   </dl>;
 }
@@ -129,7 +126,7 @@ export function DetailPanel({ detail, name, kind, assets, top, intros = {}, figu
   // (`unitFigures`); and the project whose verified commits join the process by date (`commits`).
   top?: ReactNode; intros?: Record<string, ReactNode>; figures?: Record<string, ReactNode>; unitFigures?: Record<string, ReactNode>; commits?: string;
 }) {
-  const posts = getWriting(), structure = structureOrder(detail), development = developmentOrder(detail);
+  const structure = structureOrder(detail), development = developmentOrder(detail);
   const inCards = new Set(detail.cards.flatMap((card) => card.result.metricIds)), ranked = detail.cards.some((card) => card.core);
   // The cards are read by date where their dates are on record (every card's, or none: check-content); a detail of a
   // single card has no order to speak of.
@@ -180,9 +177,8 @@ export function DetailPanel({ detail, name, kind, assets, top, intros = {}, figu
     ...(grouped && log.length > 0 ? [{ id: `${detail.id}-cards`, name: "개발 과정" }] : []),
     ...(loose.length > 0 ? [{ id: `${detail.id}-reflection`, name: "회고" }] : []),
     { id: `${detail.id}-stack`, name: "기술 스택" },
-    ...(detail.links.length > 0 ? [{ id: `${detail.id}-links`, name: "관련 글" }] : []),
   ];
-  const card = (item: DetailCard) => <Card key={item.id} card={item} metrics={detail.metrics} posts={posts} intro={intros[item.id]} figure={figures[item.id]}
+  const card = (item: DetailCard) => <Card key={item.id} card={item} metrics={detail.metrics} intro={intros[item.id]} figure={figures[item.id]}
     folded={!grouped && ranked && !item.core && !item.principle} coreLabel={coreLabel} byDate={!grouped && byDate} />;
   return <DetailView id={detail.id} name={name} kind={kind} assets={assets} steps={steps} list={byDate ? development : structure} byDate={byDate} top={top} units={units} log={log} highlights={detail.highlights ?? []} parts={parts}
     meta={detail.cards.map((item) => ({ id: item.id, related: item.relatedDetails ?? [] }))}
@@ -214,9 +210,5 @@ export function DetailPanel({ detail, name, kind, assets, top, intros = {}, figu
         <ul className="dv-stack">{detail.stack.map((item) => <li key={item.technology}><b>{item.technology}</b><span>{item.use}</span></li>)}</ul>
         {detail.scope.borrowed.length > 0 && <div className="dv-borrowed"><p className="dv-sub-h">활용한 기존 기술</p>{detail.scope.borrowed.map((line) => <p key={line}>{line}</p>)}</div>}
       </section>
-      {detail.links.length > 0 && <section className="dv-sec" id={`${detail.id}-links`} data-spy="" aria-label="관련 글">
-        <h3 className="dv-h">관련 글</h3>
-        <Links links={detail.links} posts={posts} />
-      </section>}
     </>} />;
 }

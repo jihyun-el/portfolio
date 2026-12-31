@@ -102,6 +102,11 @@ if (!Array.isArray(profile.heroLines) || !profile.heroLines.length || profile.he
   if (resume.certs.some(row => row.detail && (!Array.isArray(row.detail) || !row.detail.length || row.detail.some(line => typeof line !== "string" || !line)))) throw new Error("A resume cert's detail is a list of lines");
 }
 if (!Array.isArray(profile.stats) || !profile.stats.length || profile.stats.some(key => !metricKeys.has(key))) throw new Error("Home stats need known metric keys");
+// Each home screen names up to three technologies of the stack, whose logos a phone shows by the way to it.
+const screens = [...projects.filter(project => project.home).map(project => project.id), ...cases.map(item => item.part ? item.id : item.projectId), "mini"];
+const screenStack = JSON.parse(fs.readFileSync(path.join(content, "screen-stack.json"), "utf8"));
+if (Object.keys(screenStack).sort().join() !== [...screens].sort().join()) throw new Error(`screen-stack.json must name exactly these screens: ${screens.join(", ")}`);
+for (const [id, names] of Object.entries(screenStack)) if (!names.length || names.length > 3 || names.some(name => !technologies.has(name))) throw new Error(`screen-stack.json: ${id} needs one to three names from stack.json`);
 for (const project of projects) if (!project.short) throw new Error(`${project.id}: missing short label`);
 const caseIds = new Set();
 for (const item of cases) {
@@ -112,7 +117,6 @@ for (const item of cases) {
   if (!item.short || ![undefined, true, false].includes(item.fold)) throw new Error(`${item.id}: missing short label or invalid fold`);
   if (!Array.isArray(item.stack) || !item.stack.length) throw new Error(`${item.id}: stack must list at least one technology`);
   for (const hard of item.hardest ?? []) if (!hard.title || !hard.body) throw new Error(`${item.id}: a hardest item needs a title and a body`);
-  for (const slug of item.troubles ?? []) if (!fs.existsSync(path.join(content, "writing", `${slug}.md`))) throw new Error(`${item.id}: unknown writing ${slug}`);
   // A unit may show no number of its own (the pipeline's only one was withdrawn); any it names must be known.
   if (!Array.isArray(item.metrics) || item.metrics.some(key => !metricKeys.has(key))) throw new Error(`${item.id}: unknown metric key`);
   if ((item.results ?? []).some(key => !item.metrics.includes(key))) throw new Error(`${item.id}: result numbers must be among its metrics`);
@@ -172,7 +176,7 @@ for (const folder of ["projects", "writing", "mini"]) {
 // A project detail (content/details/<id>.json) is public: it carries review IDs only, never the paths behind them.
 // One for each unit, for a product with parts, and for each mini project.
 const detailIds = [...cases.map(item => item.id), ...projects.filter(project => project.parts?.length).map(project => project.id), ...miniProjects.map(item => `mini-${item.id}`)];
-const detailKeys = new Set(["schemaVersion", "id", "projectId", "title", "sentence", "period", "scope", "stack", "resultMetricIds", "metrics", "steps", "cards", "validation", "reflection", "links", "sources", "units", "highlights"]);
+const detailKeys = new Set(["schemaVersion", "id", "projectId", "title", "sentence", "period", "scope", "stack", "resultMetricIds", "metrics", "steps", "cards", "validation", "reflection", "sources", "units", "highlights"]);
 const day = /^\d{4}-\d{2}(-\d{2})?$/, cardIds = new Set();
 for (const id of detailIds) {
   const file = path.join(content, "details", `${id}.json`);
@@ -214,9 +218,9 @@ for (const id of detailIds) {
   }
   // The results a detail leads with are its own units that carry a number, three at most.
   if (detail.highlights && (detail.highlights.length > 3 || detail.highlights.some(key => !detail.units?.find(unit => unit.id === key)?.metric))) throw new Error(`${id}: highlights must name up to three of its units with a number`);
-  for (const link of [...detail.links, ...detail.cards.flatMap(card => [...card.links, ...(card.borrowed?.links ?? [])])]) {
-    const post = link.href.match(/^\/writing\/([a-z0-9-]+)\/$/);
-    if (!link.label || !/^(\/|https:\/\/)/.test(link.href) || (post && !fs.existsSync(path.join(content, "writing", `${post[1]}.md`)))) throw new Error(`${id}: invalid link ${link.href}`);
+  // The posts are not linked from the site; only their own addresses lead to them.
+  for (const link of detail.cards.flatMap(card => [...card.links, ...(card.borrowed?.links ?? [])])) {
+    if (!link.label || !/^(\/|https:\/\/)/.test(link.href) || link.href.startsWith("/writing/")) throw new Error(`${id}: invalid link ${link.href}`);
   }
 }
 console.log(`Content valid: ${projects.length} projects, ${technologies.size} technologies, ${repositories.size} history snapshots, ${detailIds.length} details.`);

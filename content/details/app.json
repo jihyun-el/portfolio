@@ -476,23 +476,6 @@
       ]
     }
   ],
-  "links": [
-    {
-      "label": "검증 범위를 나누는 기준",
-      "href": "/writing/validation-boundaries/",
-      "purpose": "구현 비교와 시스템 전체 검증을 구분한 기준"
-    },
-    {
-      "label": "반주 엔진",
-      "href": "/projects/classicmate/#engine",
-      "purpose": "네이티브에 연결한 반주 엔진의 추정과 제어"
-    },
-    {
-      "label": "악보 파이프라인",
-      "href": "/projects/classicmate/#pipeline",
-      "purpose": "앱이 읽는 PDF · MIDI · 커서 좌표를 만드는 과정"
-    }
-  ],
   "sources": [
     "s-a01",
     "s-a02",

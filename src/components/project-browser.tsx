@@ -59,16 +59,18 @@ function accented(title: string, accent?: string): ReactNode {
 }
 
 // The panes that open over a scene without being a project's.
-const PANES = ["skills", "card", "writing", "commits"];
+const PANES = ["skills", "card", "commits"];
 
 // Server-rendered figures and links stay with their project. This boundary handles selection. `home` is the site's
 // root, which the name leads back to.
-export function ProjectBrowser({ name, role, fields, links, projects, groups, mini, stackCount, details, home }: {
-  name: string; role: string; fields: string[]; links: { label: string; url: string }[]; projects: FeaturedProject[]; groups: ProjectGroup[];
-  mini: { count: number; grid: ReactNode }; stackCount: number; details: ReactNode; home: string;
+export function ProjectBrowser({ name, role, links, projects, groups, mini, stackMarks, details, home }: {
+  name: string; role: string; links: { label: string; url: string }[]; projects: FeaturedProject[]; groups: ProjectGroup[];
+  mini: { count: number; grid: ReactNode }; details: ReactNode; home: string;
+  // The technologies each screen stands on, by the screen's id: their names and their logos.
+  stackMarks: Record<string, { names: string[]; logos: ReactNode }>;
 }) {
   const [selected, setSelected] = useState(projects[0].id);
-  // The pane open over the scene that is no project's own: the stack, the 프로필, the writing or the commit record. While
+  // The pane open over the scene that is no project's own: the stack, the 프로필 or the commit record. While
   // one is open its own link is the current one, and the scene under it is only framed in the list (data-under).
   const [over, setOver] = useState("");
   const stack = over === "skills";
@@ -177,7 +179,7 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
     window.dispatchEvent(new Event("portfolio:navigate"));
   };
   // The list hands the fill from the entry that was open to the one that is: `turn` says which way it moves.
-  const order = over === "skills" ? projects.length + 1 : over ? -1 : selected === "mini" ? projects.length : projects.findIndex((item) => item.id === selected);
+  const order = over ? -1 : selected === "mini" ? projects.length : projects.findIndex((item) => item.id === selected);
   const [turn, setTurn] = useState({ order, way: "down" });
   if (turn.order !== order) setTurn({ order, way: order > turn.order ? "down" : "up" });
   // A mini card opens from where it lies: its place in the pane is kept for the detail that grows out of it, and for
@@ -209,22 +211,25 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
       {projects.filter((item) => item.group === group.id && !item.head).map(choice)}
     </div>];
   });
-  // A phone's bar says where the reader is in a line under the name: the screen's number and name, and a short bar for
-  // each numbered screen with the current one dark, the product's parts kept together. Pressing it opens the list.
+  // A phone's bar says where the reader is in a line under the name: the screen's number and name. Pressing the line
+  // opens the list. Between the two stands the way to the stack.
   const at = stack ? -1 : selected === "mini" ? numbered.length : numbered.findIndex((item) => item.id === selected);
   const lead = projects.find((item) => item.id === selected && item.head), leadGroup = lead && groups.find((item) => item.id === lead.group);
   const now = stack ? "기술 스택" : at === numbered.length ? "미니 프로젝트" : at >= 0 ? numbered[at].name : leadGroup?.name ?? lead?.name ?? "";
-  const kinds = [...numbered.map((item) => item.group ?? ""), "mini"];
-  const peek = <button type="button" className="browser-peek" data-list-switch="" aria-controls="browser-list" aria-expanded="false" aria-label={`프로젝트 목록 · 지금 ${now}`}>
+  // The logos of what the current screen is built on stand by every way to the stack: under the name in the rail, in
+  // a strip's link and in a phone's line.
+  const marks = stackMarks[selected], built = marks && `이 화면의 기술: ${marks.names.join(" · ")}`;
+  const logos = marks && <span className="stack-marks" key={selected}>{marks.logos}</span>;
+  const peek = <div className="browser-line"><button type="button" className="browser-peek" data-list-switch="" aria-controls="browser-list" aria-expanded="false" aria-label={`프로젝트 목록 · 지금 ${now}`}>
     <span className="browser-peek-now">{at >= 0 && <i className="num">{no(at)}</i>}<b>{now}</b></span>
-    <span className="browser-peek-bars" aria-hidden="true">{kinds.map((kind, i) => <i key={i} className={[
-      i === at ? "is-on" : lead && kind === lead.group ? "is-lead" : "", i > 0 && (kind !== kinds[i - 1] || !kind) ? "is-break" : ""].join(" ").trim() || undefined} />)}</span>
     <span className="browser-peek-open" aria-hidden="true">목록<ListArrow /></span>
-  </button>;
+  </button>
+    <a className="browser-line-stack" href="#skills" aria-label={`기술 스택${built ? ` · ${built}` : ""}`}>{logos}기술 스택</a>
+  </div>;
   return <section className="wrap project-browser" id="about" ref={root} onClickCapture={fromCard} aria-label="소개와 대표 프로젝트">
     <noscript><style>{"html:has(.project-browser){overflow:auto}.project-browser{height:auto}.browser-scenes>article[hidden]{display:grid!important}.browser-scenes>article{min-height:700px;margin-bottom:40px}.browser-main{overflow:visible}@media(max-width:680px){.project-browser{grid-template-rows:auto auto}.project-browser>.browser-main{grid-row:2;padding-top:0}.project-browser .browser-list{position:static}}"}</style></noscript>
     <aside className="browser-side">
-      <div className="browser-identity"><div className="browser-id-row"><h1><a className="browser-home" href={home} onClick={goHome}>{name}<NameMark /></a></h1><ThemeToggle /></div><p><a className="browser-cv" href="#card" aria-current={open("card")}>{role}<b>프로필<svg className="cv-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M1.2 6.8h11.6L8.4 1.4" /></svg></b></a></p><p className="browser-fields">{fields.join(" · ")}</p>{peek}</div>
+      <div className="browser-identity"><div className="browser-id-row"><h1><a className="browser-home" href={home} onClick={goHome}>{name}<NameMark /></a></h1><ThemeToggle /></div><p><a className="browser-cv" href="#card" aria-current={open("card")}>{role}<b>프로필<svg className="cv-arrow" viewBox="0 0 14 8" aria-hidden="true"><path d="M1.2 6.8h11.6L8.4 1.4" /></svg></b></a></p><a className="browser-id-stack" href="#skills" title={built} aria-current={open("skills")}><b>기술 스택</b>{logos}</a>{peek}</div>
       {/* On a phone the list and the links under it are one panel that opens from the bar; elsewhere they lie in the rail. */}
       <div className="browser-list" id="browser-list">
       <nav className="browser-choices" data-turn={turn.way} aria-label="대표 프로젝트 선택">
@@ -232,10 +237,8 @@ export function ProjectBrowser({ name, role, fields, links, projects, groups, mi
         <a href="#mini" {...mark("mini")} aria-controls="featured-mini" onClick={(event) => choose(event, "mini")}>
           <span className="browser-no num">{no(numbered.length)}</span><b>미니 프로젝트</b><em>{mini.count}개 프로젝트</em>
         </a>
-        {/* The stack is no project: it has no number and opens over the scene, as the resources below do. */}
-        <a className="browser-stack" href="#skills" aria-current={open("skills")}><b>기술 스택</b><em>{stackCount}개 기술</em></a>
       </nav>
-      <nav className="browser-resources" aria-label="기술 스택과 기록"><a className="is-stack" href="#skills" aria-current={open("skills")}>기술 스택</a><a href="#writing" aria-current={open("writing")}>글</a><a href="#commits" aria-current={open("commits")}>개발 기록</a></nav>
+      <nav className="browser-resources" aria-label="기술 스택과 기록"><a className="is-stack" href="#skills" title={built} aria-current={open("skills")}>{logos}기술 스택</a><a href="#commits" aria-current={open("commits")}>개발 기록</a></nav>
       <div className="browser-contact">{links.map((link) => <a href={link.url} key={link.url} {...(link.url.startsWith("https://") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{CONTACT_MARKS[link.label]}{link.label} ↗</a>)}</div>
       </div>
     </aside>
@@ -383,7 +386,7 @@ function useAppBar(ref: { current: HTMLElement | null }) {
     // The arrival. The page comes with the list down; over a scene it stays a moment and folds, elsewhere it is folded
     // at once, as it is for a reader who asked for less motion.
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (phone.matches && !calm && !/[/]|^#(skills|card|writing|commits)$/.test(location.hash)) {
+    if (phone.matches && !calm && !/[/]|^#(skills|card|commits)$/.test(location.hash)) {
       open = true;
       intro = window.setTimeout(() => {
         flag("intro", true); setOpen(false);

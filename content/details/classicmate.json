@@ -202,23 +202,6 @@
       ]
     }
   ],
-  "links": [
-    {
-      "label": "반주 엔진",
-      "href": "/projects/classicmate/#engine",
-      "purpose": "소리에서 연주 위치를 찾고 반주를 맞춘 과정"
-    },
-    {
-      "label": "모바일 앱",
-      "href": "/projects/classicmate/#app",
-      "purpose": "필기 · 결제 · 계정 경계와 네이티브 오디오 연결"
-    },
-    {
-      "label": "악보 파이프라인",
-      "href": "/projects/classicmate/#pipeline",
-      "purpose": "앱의 악보 · 반주 · 커서 좌표 · 곡 해설을 만든 과정"
-    }
-  ],
   "sources": [
     "cm-s01",
     "cm-s02",

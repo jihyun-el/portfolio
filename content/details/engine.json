@@ -266,13 +266,7 @@
           "sources": []
         }
       ],
-      "links": [
-        {
-          "label": "실시간 음높이 모델 설계",
-          "href": "/writing/realtime-model-design/",
-          "purpose": "교사 모델 · 전처리 · 신경망의 미래 참조를 20ms로 제한한 과정"
-        }
-      ],
+      "links": [],
       "sources": [],
       "focus": null,
       "figure": null,
@@ -414,13 +408,7 @@
         "metricIds": []
       },
       "borrowed": null,
-      "links": [
-        {
-          "label": "가수 위치 · 추정 위치 · 재생 위치",
-          "href": "/writing/three-clocks/",
-          "purpose": "흔들림의 측정, 증상별 보정, 위치를 셋으로 나눈 과정"
-        }
-      ],
+      "links": [],
       "sources": [
         "s-eng-03",
         "s-eng-tempo-current"
@@ -616,13 +604,7 @@
           }
         ]
       },
-      "links": [
-        {
-          "label": "실시간 음높이 모델 설계",
-          "href": "/writing/realtime-model-design/",
-          "purpose": "입력 표현과 모델 구조, 기기 추론"
-        }
-      ],
+      "links": [],
       "sources": [
         "s-eng-ref-design",
         "s-eng-ref-model",
@@ -1290,28 +1272,6 @@
         "s-eng-16",
         "s-eng-11"
       ]
-    }
-  ],
-  "links": [
-    {
-      "label": "음높이 모델",
-      "href": "/projects/classicmate/#model",
-      "purpose": "이 엔진이 관측으로 쓰는 음높이 분포 모델의 학습 과정"
-    },
-    {
-      "label": "실시간 음높이 모델 설계",
-      "href": "/writing/realtime-model-design/",
-      "purpose": "입력 표현 · 모델 구조 · 학습과 배포 조건"
-    },
-    {
-      "label": "가수 위치 · 추정 위치 · 재생 위치",
-      "href": "/writing/three-clocks/",
-      "purpose": "위치 추정과 실제 재생을 분리한 이유"
-    },
-    {
-      "label": "실시간 연주 시험",
-      "href": "/writing/closed-loop/",
-      "purpose": "가수와 반주가 서로 반응하는 조건에서의 시험"
     }
   ],
   "sources": [

@@ -17,7 +17,7 @@ export function MiniLinks({ item, note = false }: { item: MiniProject; note?: bo
   return item.links.length ? <div className="mini-links"><ProjectLinks project={{ short: item.title, links: item.links }} named />{note && item.linksNote && <span>{item.linksNote}</span>}</div> : null;
 }
 
-// Short projects outside the two main ones: a quiet row of cards. Like a troubleshooting post, a card
+// Short projects outside the two main ones: a quiet row of cards. A card
 // opens in the drawer and has its own page for links that arrive from outside.
 export function MiniProjects() {
   return <section className="sec" id="mini" aria-labelledby="mini-title"><div className="wrap">

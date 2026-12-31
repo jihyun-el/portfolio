@@ -710,23 +710,6 @@
       ]
     }
   ],
-  "links": [
-    {
-      "label": "실험의 채택 기준",
-      "href": "/writing/experiment-gates/",
-      "purpose": "결과 전에 정한 채택 기준과 최종 두 답안의 규칙"
-    },
-    {
-      "label": "학습 조건을 바꾼 비교",
-      "href": "/writing/large-model-training/",
-      "purpose": "4비트 학습의 결과를 BF16 · 보기 순서 섞기로 다시 본 과정"
-    },
-    {
-      "label": "불확실 문항의 추가 채점",
-      "href": "/writing/unstable-answers/",
-      "purpose": "모델 간 불일치와 보기 확률 차이로 다시 채점할 문항을 정한 방법"
-    }
-  ],
   "sources": [
     "vq-s01",
     "vq-s02",

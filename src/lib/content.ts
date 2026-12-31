@@ -54,7 +54,7 @@ export type Project = {
   highlights?: { label: string; line: string }[];
 };
 
-export type Writing = { slug: string; title: string; excerpt: string; body: string; onHome: boolean };
+export type Writing = { slug: string; title: string; excerpt: string; body: string };
 // The stack as a table: a section is a row, a level a column (`levels`, from the technologies that led the work to those
 // tried in a part of it), `use` says where it was used, and under a technology stands what was used through it. The 프로필 lists the `primary` languages.
 export type StackItem = { name: string; icon: string; level: string; primary?: boolean; use?: string; under?: { name: string; icon: string }[] };
@@ -66,7 +66,7 @@ export type Metrics = { engine: { frontendBeforeMs: number; frontendAfterMs: num
 // The head of a unit's home scene: the problem it answers or what it is, its largest line, the line
 // under it, and metric keys shown small.
 export type CaseHome = { problem?: string; context?: string; title: string; sub?: string; stats?: string[] };
-export type Case = { id: string; projectId: string; part?: string; repo: string; title?: string; short: string; home?: CaseHome; fold?: boolean; lead?: string[]; stack: string[]; hardest?: { title: string; body: string }[]; troubles?: string[]; metrics: string[]; results?: string[] };
+export type Case = { id: string; projectId: string; part?: string; repo: string; title?: string; short: string; home?: CaseHome; fold?: boolean; lead?: string[]; stack: string[]; hardest?: { title: string; body: string }[]; metrics: string[]; results?: string[] };
 export type UnitWork = { label: string; line: string; body: string; anchor?: string };
 export type UnitDoc = { overview: string; work: UnitWork[]; result?: UnitWork };
 export type ContractStage = { id: string; owner: "app" | "engine"; name: string; rate: string; handoff?: { direction: "to-engine" | "to-app" | "both"; label: string }; input: string; output: string; rule: string };
@@ -81,6 +81,10 @@ export const profile: Profile = JSON.parse(fs.readFileSync(path.join(directory, 
 export const projects: Project[] = JSON.parse(fs.readFileSync(path.join(directory, "projects.json"), "utf8"));
 export const stack: Stack = JSON.parse(fs.readFileSync(path.join(directory, "stack.json"), "utf8"));
 export const stackItems = stack.sections.flatMap((section) => section.items);
+// The technologies a home screen stands on, by the screen's id, up to three of the stack's own names: a phone shows
+// their logos by the way to the stack.
+export const screenStack: Record<string, string[]> = JSON.parse(fs.readFileSync(path.join(directory, "screen-stack.json"), "utf8"));
+export const stackIcon = (name: string) => stackItems.flatMap((item) => [item, ...(item.under ?? [])]).find((item) => item.name === name)?.icon;
 export const history: History = JSON.parse(fs.readFileSync(path.join(directory, "history.json"), "utf8"));
 export const metrics: Metrics = JSON.parse(fs.readFileSync(path.join(directory, "metrics.json"), "utf8"));
 export const cases: Case[] = JSON.parse(fs.readFileSync(path.join(directory, "cases.json"), "utf8"));
@@ -91,6 +95,8 @@ export function sitePath(pathname: string) {
   return withBasePath(process.env.PAGES_BASE_PATH || "", pathname);
 }
 
+// The posts have pages of their own and nothing on the site leads to them: their addresses are in applications already
+// sent, so they stay up.
 export function getWriting(): Writing[] {
   return fs.readdirSync(path.join(directory, "writing"))
     .filter((name) => name.endsWith(".md"))
@@ -103,11 +109,9 @@ export function getWriting(): Writing[] {
       const markdown = fs.readFileSync(path.join(directory, "writing", name), "utf8");
       const heading = markdown.match(/^# (.+)\r?\n/);
       if (!heading) throw new Error(`${name}: add a # title on the first line`);
-      // `<!-- home: hidden -->` keeps a post off the home list; its own page still exists.
-      const hidden = /<!--\s*home:\s*hidden\s*-->/;
-      const body = markdown.slice(heading[0].length).replace(hidden, "").trim();
+      const body = markdown.slice(heading[0].length).trim();
       const excerpt = body.split(/\r?\n\r?\n/)[0].replace(/[*`]/g, "");
-      return { slug, title: heading[1], excerpt, body, onHome: !hidden.test(markdown) };
+      return { slug, title: heading[1], excerpt, body };
     });
 }
 

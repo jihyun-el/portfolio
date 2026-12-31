@@ -1,9 +1,8 @@
-import { cases, getUnitDoc, getWriting, history, metrics, profile, projects, type Case, type Project, type UnitWork } from "@/lib/content";
+import { cases, getUnitDoc, history, metrics, profile, projects, type Case, type Project, type UnitWork } from "@/lib/content";
 
 export type MetricView = { value: string; unit?: string; label: string };
 export type Comparison = { label: string; before: number; after: number; unit: string; digits: number; delta?: "pp"; lowerIsBetter: boolean };
-export type TroubleView = { slug: string; title: string };
-export type CaseView = { id: string; projectId: string; part?: string; title: string; short: string; home?: Case["home"]; fold: boolean; lead: string[]; store?: Pick<Project, "short" | "links">; tag: string; anchor: string; stack: string[]; overview: string; hardest: NonNullable<Case["hardest"]>; work: UnitWork[]; result?: UnitWork; troubles: TroubleView[]; results: MetricView[] };
+export type CaseView = { id: string; projectId: string; part?: string; title: string; short: string; home?: Case["home"]; fold: boolean; lead: string[]; store?: Pick<Project, "short" | "links">; tag: string; anchor: string; stack: string[]; overview: string; hardest: NonNullable<Case["hardest"]>; work: UnitWork[]; result?: UnitWork; results: MetricView[] };
 export type StatView = MetricView & { where: string; projectId: string; anchor: string };
 export type SummaryView = { id: string; name: string; tagline: string; role: string; stats: StatView[]; rows: { label: string; line: string }[] };
 
@@ -44,9 +43,8 @@ export function comparison(key: string) {
 const month = (date: string) => date.slice(0, 7).replace("-", ".");
 const span = (first: string, last: string) => month(first) === month(last) ? month(first) : `${month(first)} ~ ${month(last)}`;
 
-// Every unit card is filled from the same slots: stack, overview, work, troubleshooting, result.
+// Every unit card is filled from the same slots: stack, overview, work, result.
 export function caseViews(): CaseView[] {
-  const posts = getWriting();
   return cases.map((item) => {
     const project = projects.find((entry) => entry.id === item.projectId)!;
     const part = project.parts?.find((entry) => entry.id === item.part);
@@ -61,11 +59,6 @@ export function caseViews(): CaseView[] {
       tag: `${span(repo.firstDate, repo.lastDate)} · ${ko(repo.authorCommits)}커밋`,
       stack: item.stack,
       overview: doc.overview, work: doc.work, result: doc.result, hardest: item.hardest ?? [],
-      troubles: (item.troubles ?? []).map((slug) => {
-        const post = posts.find((entry) => entry.slug === slug);
-        if (!post) throw new Error(`${item.id}: unknown writing ${slug}`);
-        return { slug, title: post.title };
-      }),
       results: (item.results ?? []).map(metricView),
     };
   });

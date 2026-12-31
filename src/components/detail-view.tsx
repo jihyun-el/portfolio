@@ -8,7 +8,7 @@ import { ListArrow } from "@/components/list-arrow";
 
 // A project detail as it is read: beside the text, the picture of the screen it opened over, with the step the reader
 // came from marked and the step being read lit; then its parts, each a panel of its own: the scope, what was done,
-// how it was verified, the process by date, what it taught, further reading. The text is all there from the start;
+// how it was verified, the process by date, what it taught. The text is all there from the start;
 // this part only arranges it and keeps the reader's place.
 // Where the detail groups its cards into units of work, the units are what was done, each read without opening it: its
 // title, its number before and after with what was measured under it, and the way it went in five lines. Opened, it
@@ -160,8 +160,7 @@ export function DetailView({ id, name, kind, assets, steps, meta, list, byDate, 
     const to = grouped || !byDate ? target.first : target.entry ?? target.first;
     if (to) show(to, smooth);
   }, [steps, grouped, byDate, go, show]);
-  // A link that names a card, a step or a part of this detail (…#engine-reference-input, …#engine-02), and a reader
-  // coming back from a post to the part they left.
+  // A link that names a card, a step or a part of this detail (…#engine-reference-input, …#engine-02).
   useEffect(() => {
     const onAnchor = (event: Event) => {
       const target = (event as CustomEvent<string>).detail, step = steps.find((item) => `${id}-${item.step}` === target);

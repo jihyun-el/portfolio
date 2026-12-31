@@ -1,4 +1,4 @@
-import { sitePath, type UnitWork } from "@/lib/content";
+import { type UnitWork } from "@/lib/content";
 import type { CaseView } from "@/lib/showcase";
 import { MarkdownWithFigures } from "@/components/project-detail";
 import { SignalChainSection } from "@/components/signal-chain-section";
@@ -55,9 +55,6 @@ export function UnitCard({ unit, mode }: { unit: CaseView; mode: "home" | "drawe
           <details className="fold more"><summary data-more={`${rest.length}개 더 보기 +`}><span>{rest.map((item) => item.label).join(", ")}</span></summary>{rows(rest)}</details></div>
         : work}
     </section>
-    {unit.troubles.length > 0 && <section className="unit-sec"><h4>트러블슈팅</h4>
-      <ul className="trouble">{unit.troubles.map((post) => <li key={post.slug}><a href={sitePath(`/writing/${post.slug}/`)}><b>{post.title}</b></a></li>)}</ul>
-    </section>}
     {!open && (unit.results.length > 0 || unit.result) && <section className="unit-sec"><h4>결과</h4><div>
       {unit.results.length > 0 && <ul className="result-nums">{unit.results.map((item) => <li key={item.label}><b className="num">{item.value}{item.unit && <small>{item.unit}</small>}</b><span>{item.label}</span></li>)}</ul>}
       {unit.store && <ProjectLinks project={unit.store} named />}

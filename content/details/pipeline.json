@@ -340,18 +340,6 @@
       ]
     }
   ],
-  "links": [
-    {
-      "label": "모바일 앱",
-      "href": "/projects/classicmate/#app",
-      "purpose": "만든 악보 · 반주 · 좌표를 쓰는 앱의 구조"
-    },
-    {
-      "label": "반주 엔진",
-      "href": "/projects/classicmate/#engine",
-      "purpose": "같은 악보와 반주로 가수를 따라가는 실시간 처리"
-    }
-  ],
   "sources": [
     "s-p01",
     "s-p02",

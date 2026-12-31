@@ -210,7 +210,7 @@ button { font:inherit; color:inherit; }
 .unit-sec .project-links { margin-top:14px; }
 .article-header .project-links { margin-top:14px; }
 /* Unit card: the three ClassicMate parts and the VQA project share one set of slots —
-   stack, overview, work, troubleshooting, result — with each slot named in the left column. */
+   stack, overview, work, result — with each slot named in the left column. */
 .units { display:grid; gap:clamp(36px,5vw,60px); }
 .unit { border-top:2px solid var(--ink); padding-top:22px; scroll-margin-top:calc(var(--bar-h) + 16px); }
 .unit-h { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 24px; align-items:baseline; padding-bottom:20px; }
@@ -227,11 +227,11 @@ button { font:inherit; color:inherit; }
 .unit-context .unit-line { flex-basis:100%; }
 .unit-sec { --label:clamp(92px,10vw,132px); display:grid; grid-template-columns:clamp(96px,11vw,150px) minmax(0,1fr); gap:8px clamp(16px,3vw,40px); padding:16px 0; border-top:1px solid var(--line); }
 .unit-sec>h4 { margin:0; padding-top:11px; font-size:var(--fs-label); font-weight:600; letter-spacing:.12em; color:var(--ink-2); }
-.work>li+li,.trouble>li+li { border-top:1px solid var(--line); }
+.work>li+li { border-top:1px solid var(--line); }
 .work summary,.work-flat { display:grid; grid-template-columns:var(--label) minmax(0,1fr) 18px; gap:2px 16px; align-items:baseline; padding:10px 8px; margin-inline:-8px; }
 .work summary { cursor:pointer; list-style:none; transition:background var(--t-1); } .work summary::-webkit-details-marker { display:none; }
-.work summary:hover,.trouble a:hover { background:color-mix(in srgb,var(--ink) 5%,transparent); }
-.work summary:active,.trouble a:active { background:color-mix(in srgb,var(--ink) 10%,transparent); }
+.work summary:hover { background:color-mix(in srgb,var(--ink) 5%,transparent); }
+.work summary:active { background:color-mix(in srgb,var(--ink) 10%,transparent); }
 .work summary::after { content:"+"; justify-self:end; font-size:var(--fs-lead); font-weight:400; line-height:1; color:var(--ink-2); }
 .work details[open]>summary::after { content:"−"; color:var(--ink); }
 .work summary>b,.work-flat>b { font-weight:800; }
@@ -253,9 +253,6 @@ button { font:inherit; color:inherit; }
 .hard li { counter-increment:hard; padding-top:10px; border-top:2px solid var(--ink); }
 .hard b { display:block; font-size:var(--fs-lead); font-weight:800; line-height:1.45; } .hard b::before { content:counter(hard) ". "; }
 .hard p { margin-top:6px; font-size:var(--fs-body); color:var(--ink-2); }
-.trouble a { display:grid; grid-template-columns:minmax(0,1fr) 18px; gap:2px 16px; padding:10px 8px; margin-inline:-8px; text-decoration:none; transition:background var(--t-1); }
-.trouble a::after { content:"→"; grid-area:1/2; justify-self:end; color:var(--ink-2); }
-.trouble b { font-size:var(--fs-body); font-weight:800; }
 .result-nums { display:flex; flex-wrap:wrap; gap:16px clamp(24px,4vw,56px); padding-top:8px; }
 .result-nums b { display:block; font-size:var(--fs-part); font-weight:900; letter-spacing:-.03em; line-height:1.2; } .result-nums b small { font-size:.55em; font-weight:600; margin-left:2px; }
 .result-nums span { display:block; max-width:24em; margin-top:2px; font-size:var(--fs-label); color:var(--ink-2); }
@@ -801,7 +798,6 @@ body:has(.project-browser) #main-content { height:100dvh; }
 .name-mark-out { fill:var(--signal); }
 .dark .name-mark-out { filter:drop-shadow(0 0 2px var(--signal)) drop-shadow(0 0 5px var(--signal)); }
 .browser-identity p { font-size:var(--fs-sub); font-weight:600; margin-top:6px; }
-.browser-identity .browser-fields { font-size:var(--fs-label); font-weight:400; color:var(--ink-2); margin-top:2px; }
 /* The title and 프로필 beside it are one link to the 프로필, in the name block that every window keeps in sight; 프로필 sits
    on the title's bottom line. */
 .browser-cv { display:inline-flex; align-items:last baseline; gap:4px; white-space:nowrap; text-decoration:none; }
@@ -827,22 +823,32 @@ body:has(.project-browser) #main-content { height:100dvh; }
 .browser-no { font-size:var(--fs-note); font-weight:600; line-height:1.7; color:var(--ink-2); letter-spacing:.08em; }
 .browser-choices b { font-size:var(--fs-lead); font-weight:900; letter-spacing:-.025em; line-height:1.3; }
 .browser-choices em { font-size:var(--fs-small); font-style:normal; font-weight:600; line-height:1.4; color:var(--ink-2); }
-/* Under a pane that is not in this list (프로필, 글, 개발 기록, 기술 스택) the scene it lies over keeps a frame, not the fill:
+/* Under a pane that is not in this list (프로필, 개발 기록, 기술 스택) the scene it lies over keeps a frame, not the fill:
    only what is open is marked as open. */
 .browser-choices a[data-under] { box-shadow:inset 0 0 0 1.5px var(--ink); }
 .browser-choices a[aria-current] .browser-no,.browser-choices a[aria-current] em { color:color-mix(in srgb,var(--paper) 72%,transparent); }
 /* A product and its parts: its name and the problem it answers on top, the parts as shorter rows hung from one rule. */
 .browser-group { padding-bottom:10px; border-bottom:1px solid var(--line); }
 .browser-choices .browser-group-head { border-bottom:0; }
-/* An entry without a number (the product, the stack) is as tall as one with: the number's row and its gap are split
-   above and below its name. */
-.browser-choices .browser-group-head,.browser-choices .browser-stack { padding-block:calc(var(--pt) + (11px * 1.7 + 3px) / 2) calc(var(--pb) + (11px * 1.7 + 3px) / 2); }
+/* An entry without a number (the product) is as tall as one with: the number's row and its gap are split above and
+   below its name. */
+.browser-choices .browser-group-head { padding-block:calc(var(--pt) + (11px * 1.7 + 3px) / 2) calc(var(--pb) + (11px * 1.7 + 3px) / 2); }
 .browser-choices .browser-group a:not(.browser-group-head) { flex-direction:row; align-items:baseline; gap:10px; margin-left:12px; padding:7px 10px; border-bottom:0; border-left:2px solid var(--ink); }
 .browser-group a:not(.browser-group-head) b { font-size:var(--fs-sub); letter-spacing:-.03em; }
 /* The resources and the contact links start where the names in the list above start (its 12px inset), with one gap between them. */
 .browser-resources { display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:auto; padding:24px 12px 0; font-size:var(--fs-small); font-weight:800; }
-/* The stack's entry stands in the rail's list under the projects; the resources keep their own link to it only where the rail folds into a strip. */
+/* In the rail the way to the stack stands under the name; the resources keep a link to it only where the rail folds into a strip. */
 .browser-resources .is-stack { display:none; }
+/* The logos of what the current screen is built on, by the way to the stack; they change with the screen. In the rail
+   that way stands under the name and the 프로필, so the list under it holds projects alone; hovered or open, a line runs
+   under it as under the 프로필. */
+.stack-marks { display:flex; flex:none; gap:4px; animation:fade var(--t-2) ease-out; }
+.stack-marks .stack-logo { width:14px; height:14px; }
+.browser-id-stack { display:flex; width:fit-content; align-items:center; gap:9px; margin-top:6px; padding:3px 0; background:linear-gradient(var(--ink),var(--ink)) 0 100% / 0 1.5px no-repeat; font-size:var(--fs-sub); text-decoration:none; transition:background-size var(--t-2) ease-out; }
+.browser-id-stack:is(:hover,[aria-current]) { background-size:100% 1.5px; }
+.browser-id-stack b { font-weight:800; }
+.browser-id-stack .stack-marks { gap:6px; } .browser-id-stack .stack-logo { width:17px; height:17px; }
+@media (prefers-reduced-motion:reduce) { .stack-marks { animation:none; } }
 .browser-resources a,.browser-contact a { text-decoration:none; }
 .browser-resources a:is(:hover,[aria-current]),.browser-contact a:hover { text-decoration:underline; text-underline-offset:4px; }
 .browser-contact { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:14px; padding-inline:12px; font-size:var(--fs-label); color:var(--ink-2); }
@@ -872,10 +878,10 @@ body:has(.project-browser) #main-content { height:100dvh; }
    signal’s colour (the engine ramp between coral and magenta on light, magenta and orange on dark), then the number
    that bears the constraint out, what the lead did and how far it got. The lead and the team stand above. */
 .stage-product .stage-kicker { font-size:var(--fs-small); font-weight:600; letter-spacing:.02em; }
-.stage-product .stage-kicker strong { font-weight:800; color:var(--stage-ink); }
+.stage-product .stage-kicker :is(b,strong) { font-family:var(--font); font-weight:800; letter-spacing:inherit; color:var(--stage-ink); }
 .stage-product .stage-title { font-size:clamp(27px,min(3.06vw,6.6vh),44px); font-weight:900; letter-spacing:-.03em; line-height:1.18; }
 .stage-accent { font-style:normal; color:var(--signal); }
-.stage-product .stage-sub { font-size:clamp(15px,1.2vw,17px); font-weight:400; letter-spacing:-.01em; line-height:1.6; }
+.stage-product .stage-sub { font-size:clamp(15px,1.2vw,17px); line-height:1.6; }
 .stage-product .stage-line { margin-top:5px; font-size:clamp(14px,1.08vw,16px); font-weight:400; }
 .stage-product .stage-head { grid-template-areas:"kicker kicker actions" "context context actions" "title title actions" "stats stats actions" "copy copy actions"; }
 /* The number stands right under the title it bears out, as one line: the time, then what is done in it and how often. */
@@ -884,7 +890,7 @@ body:has(.project-browser) #main-content { height:100dvh; }
 .stage-product .stage-stats b { font-size:clamp(19px,1.75vw,26px); font-weight:800; }
 .stage-product .stage-stats span { max-width:none; margin-top:0; font-size:clamp(14px,1.08vw,16px); font-weight:400; }
 /* A figure inside its sentence: the number the title's claim rests on, in the title's accent. */
-.stage-stats .stage-said b { display:inline; font-size:1.18em; font-weight:800; letter-spacing:-.01em; color:var(--signal); }
+.stage-stats .stage-said b { display:inline; font-family:var(--font); font-size:1.18em; font-weight:800; letter-spacing:-.02em; color:var(--signal); }
 .stage-product .stage-copy { align-self:start; margin-top:clamp(10px,1.8vh,16px); }
 .stage-actions { grid-area:actions; align-self:start; display:grid; justify-items:end; gap:10px; }
 .stage-go { display:flex; justify-content:space-between; align-items:center; gap:28px; min-width:220px; min-height:48px; padding:8px 16px; border:2px solid var(--stage-ink); background:var(--stage-ink); color:var(--stage); font-size:var(--fs-sub); font-weight:800; text-decoration:none; }
@@ -1032,11 +1038,6 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 .drawer-inline .sec { padding:0; border:0; background:none; }
 .drawer-inline .sec>.wrap { max-width:none; padding:0; }
 .drawer-inline .sec-h { display:none; }
-.screen-writing { display:grid; gap:28px; }
-.screen-writing>article { padding-bottom:24px; border-bottom:1px solid var(--line); }
-.screen-writing h3 { font-size:var(--fs-part); font-weight:800; line-height:1.4; }
-.screen-writing h3 a { text-decoration:none; }
-.screen-writing p { margin:10px 0 14px; font-size:var(--fs-sub); color:var(--ink-2); }
 
 /* A unit's record in that pane: what was owned and what came of it stay on top, the index of
    steps stays on the left, and one step shows at a time. Only the step scrolls. */
@@ -1064,7 +1065,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .browser-identity h1 { grid-area:name; align-self:last baseline; font-size:25px; }
   .browser-identity p { grid-area:role; align-self:last baseline; margin:0 0 0 calc(6px - clamp(14px,2vw,24px)); font-size:var(--fs-label); }
   .browser-id-row .icon-button { grid-area:theme; }
-  .browser-identity .browser-fields { display:none; }
+  .browser-id-stack { display:none; }
   /* The product takes four of the six places: its name over its parts. */
   .browser-choices { grid-area:choices; grid-template-columns:minmax(0,4.3fr) minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:auto auto; align-items:stretch; gap:0 12px; margin:0; border-top:0; }
   .browser-choices>a { grid-row:2; }
@@ -1079,7 +1080,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .browser-choices .browser-group a:not(.browser-group-head) { margin-left:0; padding:8px 10px 10px; border-left:0; }
   .browser-group a:not(.browser-group-head) b { font-size:var(--fs-body); }
   .browser-resources { grid-area:resources; display:flex; justify-content:flex-end; gap:12px; margin:0; padding:0; font-size:var(--fs-label); }
-  .browser-choices .browser-stack { display:none; } .browser-resources .is-stack { display:inline; }
+  .browser-resources .is-stack { display:inline-flex; align-items:center; gap:7px; white-space:nowrap; } .is-stack .stack-marks .stack-logo { width:16px; height:16px; }
   .browser-contact { grid-area:contact; justify-content:flex-end; gap:12px; margin:0; }
   /* The line under the headline keeps its place under it; the button stands beside that line, and the store listings
      under it, where they read with the release the line names. */
@@ -1117,7 +1118,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .browser-id-row { display:contents; }
   .browser-identity h1 { align-self:last baseline; font-size:22px; }
   .browser-identity p { order:1; align-self:last baseline; margin:0 0 0 -4px; font-size:var(--fs-note); }
-  .browser-identity .browser-fields { display:none; }
+  .browser-id-stack { display:none; }
   .browser-id-row .icon-button { order:2; width:28px; height:28px; margin-left:auto; }
   /* The list: the product's name over its four parts, two to a row, then the other two. A name keeps to one line. */
   .browser-choices { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px; margin:0; border-top:0; }
@@ -1130,7 +1131,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .browser-group-head b { font-size:var(--fs-body); font-weight:900; } .browser-group-head em:last-child { display:none; }
   .browser-choices .browser-group a:not(.browser-group-head) { margin-left:0; padding:6px 8px; border-left:0; border-top:1px solid var(--line); }
   .browser-choices .browser-group .browser-group-head~a:nth-of-type(-n+3) { border-top:0; }
-  .browser-choices a.browser-stack:last-child { display:none; } .browser-resources .is-stack { display:flex; }
+  .browser-resources .is-stack { display:flex; gap:7px; }
   .browser-resources,.browser-contact { display:flex; flex-wrap:nowrap; gap:0; margin:0; padding:0; font-size:var(--fs-label); }
   .browser-resources a,.browser-contact a { display:flex; align-items:center; min-height:44px; padding-inline:8px; white-space:nowrap; }
   /* A phone keeps the figure tall enough to show one stage whole; a short phone scrolls the scene for it. */
@@ -2233,7 +2234,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
    (no data-folded yet) and folds it by itself on arrival (data-intro); the line's arrow then nods once (data-nod).
    A detail's title and the ways to the next one lie in its text, under the place bar as it sticks; a pane without a
    place bar keeps its head instead. */
-.browser-peek,.dv-list,.dv-where .list-arrow { display:none; }
+.browser-line,.dv-list,.dv-where .list-arrow { display:none; }
 .list-arrow { flex:none; width:10px; height:6px; transition:rotate var(--t-2) ease-out; }
 @media (max-width:680px) {
   .project-browser { --keep-h:73px; --list-t:var(--t-3); --list-ease:cubic-bezier(.3,.7,.2,1); grid-template-rows:minmax(0,1fr); }
@@ -2259,23 +2260,23 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   /* The place bar sticks under the name row: a sticky offset counts from the inside of the text's top padding, which the
      name row covers. A jump to a part counts from the top of the screen and stops under both (--bar). */
   .project-browser .dv-in { --bar:calc(var(--keep-h) + var(--rail-h,60px)); --stick:var(--rail-h,60px); }
-  /* What opens the list. Over a scene, the line under the name: the screen's number and name at the left, a short bar for
-     each numbered screen with the current one dark (the product's own screen marks its parts), and the word and arrow.
-     It takes a finger's height, some of it over the scene's own top margin. Over a detail, the name in its place bar;
-     over a pane, its title. */
-  .browser-peek { order:3; position:relative; flex:1 0 100%; display:flex; align-items:center; gap:12px; min-width:0; height:32px; margin:0; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  /* What opens the list. Over a scene, the line under the name: the screen's number and name at the left, the word and
+     arrow at the right. It takes a finger's height, some of it over the scene's own top margin. Before the word stands the
+     way to the stack, a link of its own laid in the line's middle column, with the logos of what the current screen is
+     built on. Over a detail the name in its place bar opens the list; over a pane, its title. */
+  .browser-line { order:3; flex:1 0 100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:10px; height:32px; }
+  .browser-peek { grid-column:1/-1; grid-row:1; position:relative; display:grid; grid-template-columns:subgrid; align-items:center; min-width:0; margin:0; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .browser-peek::after { content:""; position:absolute; inset:0 -12px -8px; }
   .browser-peek:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
   .browser-peek-now { display:flex; align-items:baseline; gap:6px; min-width:0; overflow:hidden; white-space:nowrap; }
   .browser-peek-now i { font-size:var(--fs-label); font-style:normal; font-weight:600; color:var(--ink-2); }
   .browser-peek-now b { overflow:hidden; text-overflow:ellipsis; font-size:var(--fs-label); font-weight:800; letter-spacing:-.02em; }
-  .browser-peek-bars { display:flex; align-items:center; gap:3px; margin-left:auto; }
-  .browser-peek-bars i { width:12px; height:3px; background:color-mix(in srgb,var(--ink) 16%,transparent); }
-  .browser-peek-bars i.is-break { margin-left:5px; }
-  .browser-peek-bars i.is-lead { background:color-mix(in srgb,var(--ink) 50%,transparent); }
-  .browser-peek-bars i.is-on { background:var(--ink); }
-  .browser-peek-open { display:flex; align-items:center; gap:5px; font-size:var(--fs-label); font-weight:800; }
-  .project-browser:has(.drawer-inline:not(.is-leaving)) .browser-peek { display:none; }
+  .browser-line-stack { grid-column:2; grid-row:1; position:relative; z-index:1; align-self:center; display:flex; align-items:center; gap:7px; padding-right:11px; border-right:1px solid var(--line); font-size:var(--fs-label); font-weight:800; line-height:18px; white-space:nowrap; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  .browser-line-stack::after { content:""; position:absolute; inset:-7px 0 -15px -8px; }
+  /* Over a scene the line already shows them; the list's own link does where there is no line, over a detail or a pane. */
+  .project-browser:not(:has(.drawer-inline:not(.is-leaving))) .is-stack .stack-marks { display:none; }
+  .browser-peek-open { grid-column:3; display:flex; align-items:center; gap:5px; font-size:var(--fs-label); font-weight:800; }
+  .project-browser:has(.drawer-inline:not(.is-leaving)) .browser-line { display:none; }
   .dv-where .list-arrow,.drawer-h h2 .list-arrow { display:inline-block; margin-left:6px; vertical-align:.12em; }
   .drawer-body:has(>.dv) .drawer-h h2 .list-arrow,.drawer-body:has(>.dv) .drawer-list { display:none; }
   .dv-list { display:block; grid-column:2; grid-row:1; align-self:stretch; min-height:44px; }
