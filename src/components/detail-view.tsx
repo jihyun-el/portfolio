@@ -4,7 +4,6 @@ import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo,
 import { getSceneStep } from "@/lib/scene-step";
 import { DetailSymbol, type SymbolAssets, type SymbolKind } from "@/components/detail-symbols";
 import { DrawerBack } from "@/components/drawer";
-import { ListArrow } from "@/components/list-arrow";
 
 // A project detail as it is read: beside the text, the picture of the screen it opened over, with the step the reader
 // came from marked and the step being read lit; then its parts, each a panel of its own: the scope, what was done,
@@ -230,7 +229,7 @@ export function DetailView({ id, name, kind, assets, steps, meta, list, byDate, 
     <aside className="dv-rail" aria-label={`${name} 개발 과정에서 읽는 위치`}>
       <div className="dv-symbol"><DetailSymbol kind={kind} assets={assets} lit={lit} entry={entry} hover={hover} empty={steps.filter((item) => !reach(item)).map((item) => item.step)} related={reading?.related} onPick={pick} onHover={setHover} /></div>
       <p className="dv-where" aria-live="polite">
-        <span>{name}{back && <ListArrow />}</span>
+        <span>{name}</span>
         {told ? <b><i className="num">{told.step}</i>{told.name}</b> : lit === WHOLE && <b>전체</b>}
       </p>
       {from && reach(from) && <button type="button" className="dv-from" onClick={() => pick(from.step)}><span>홈에서 선택한 단계</span><b><i className="num">{from.step}</i>{from.name}</b></button>}
@@ -241,8 +240,6 @@ export function DetailView({ id, name, kind, assets, steps, meta, list, byDate, 
         <button type="button" disabled={!reach(item)} aria-current={item.step === lit ? "step" : undefined} data-entry={item.step === entry ? "" : undefined}
           onClick={() => pick(item.step)} onPointerEnter={() => setHover(item.step)} onPointerLeave={() => setHover(null)}><span className="num">{item.step}</span>{item.name}</button>
       </li>)}</ol>}
-      {/* On a phone the name in the bar opens the project list. */}
-      {back && <button type="button" className="dv-list" data-list-switch="" aria-controls="browser-list" aria-expanded="false" aria-label={`프로젝트 목록 · 지금 ${name}`} />}
       {/* Where the bar runs across the top it is what stays on screen, so it holds the way back. */}
       {back && <button type="button" className="drawer-close dv-back" onClick={back}>← 돌아가기</button>}
     </aside>

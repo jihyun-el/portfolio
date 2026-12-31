@@ -1131,7 +1131,6 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .browser-group-head b { font-size:var(--fs-body); font-weight:900; } .browser-group-head em:last-child { display:none; }
   .browser-choices .browser-group a:not(.browser-group-head) { margin-left:0; padding:6px 8px; border-left:0; border-top:1px solid var(--line); }
   .browser-choices .browser-group .browser-group-head~a:nth-of-type(-n+3) { border-top:0; }
-  .browser-resources .is-stack { display:flex; gap:7px; }
   .browser-resources,.browser-contact { display:flex; flex-wrap:nowrap; gap:0; margin:0; padding:0; font-size:var(--fs-label); }
   .browser-resources a,.browser-contact a { display:flex; align-items:center; min-height:44px; padding-inline:8px; white-space:nowrap; }
   /* A phone keeps the figure tall enough to show one stage whole; a short phone scrolls the scene for it. */
@@ -2227,43 +2226,48 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .project-browser[data-snap]>.browser-side,.project-browser[data-snap]>.browser-side::before,.project-browser[data-snap]>.browser-side>.browser-list>*,.project-browser[data-snap]>.browser-side>.browser-identity :is(h1,p,.icon-button) { transition:translate var(--t-2) ease-out; }
 }
 
-/* A phone's app bar. Nothing in it moves as the text is scrolled: the name row stays with, over a scene, a line that
-   says where the reader is and opens the list. The list is a panel over the screen (.browser-list) that comes down from
-   that line, or from the bar of the detail or pane that is open (--list-top, set by the script), and slides back up under
-   it: moved up by its own height while what has passed the line is cut off. The page comes with the list down
-   (no data-folded yet) and folds it by itself on arrival (data-intro); the line's arrow then nods once (data-nod).
-   A detail's title and the ways to the next one lie in its text, under the place bar as it sticks; a pane without a
-   place bar keeps its head instead. */
-.browser-line,.dv-list,.dv-where .list-arrow { display:none; }
+/* A phone's app bar. Nothing in it moves as the text is scrolled: the name row stays, with a line under it, over a scene
+   and over a detail alike, that says where the reader is, leads to the stack and opens the list. The list is a panel over
+   the screen (.browser-list) that comes down from that line and slides back up under it: moved up by its own height while
+   what has passed the line is cut off. The page comes with the list down (no data-folded yet) and folds it by itself on
+   arrival (data-intro); the line's arrow then nods once (data-nod). A detail's title and the ways to the next one lie in
+   its text, it has no place bar, and the way back floats over its upper right corner (.drawer-fab). */
+.browser-line { display:none; }
 .list-arrow { flex:none; width:10px; height:6px; transition:rotate var(--t-2) ease-out; }
 @media (max-width:680px) {
   .project-browser { --keep-h:73px; --list-t:var(--t-3); --list-ease:cubic-bezier(.3,.7,.2,1); grid-template-rows:minmax(0,1fr); }
   .project-browser>.browser-side { grid-row:1; grid-column:1; align-self:start; position:relative; z-index:20; overflow:visible; }
   .project-browser>.browser-main { grid-row:1; grid-column:1; padding-top:var(--keep-h); }
   .browser-identity { position:relative; z-index:2; flex-wrap:wrap; row-gap:0; padding:10px 12px 0; background:var(--paper); box-shadow:0 1px 0 var(--line); }
-  .project-browser:has(.drawer-inline:not(.is-leaving)) .browser-identity { padding-bottom:10px; }
-  .browser-list { position:absolute; left:0; right:0; top:var(--list-top,var(--keep-h)); z-index:1; display:grid; grid-template-columns:auto auto; justify-content:space-between; max-height:calc(100dvh - var(--list-top,var(--keep-h))); padding:8px 12px 4px; overflow-y:auto; overscroll-behavior:contain; background:var(--paper); border-bottom:2px solid var(--ink); box-shadow:0 18px 28px -18px color-mix(in srgb,#000 45%,transparent); clip-path:inset(0 0 -40px 0); }
+  .browser-list { position:absolute; left:0; right:0; top:var(--keep-h); z-index:1; display:grid; grid-template-columns:auto auto; justify-content:space-between; max-height:calc(100dvh - var(--keep-h)); padding:8px 12px 4px; overflow-y:auto; overscroll-behavior:contain; background:var(--paper); border-bottom:2px solid var(--ink); box-shadow:0 18px 28px -18px color-mix(in srgb,#000 45%,transparent); clip-path:inset(0 0 -40px 0); }
   .browser-list>.browser-choices { grid-column:1/-1; }
+  .browser-list>.browser-contact { justify-self:end; }
   .browser-list>:is(.browser-resources,.browser-contact) a::after { content:none; }
   .project-browser[data-folded] .browser-list { visibility:hidden; translate:0 -100%; clip-path:inset(100% 0 0 0); }
   .project-browser[data-live] .browser-list { transition:translate var(--list-t) var(--list-ease),clip-path var(--list-t) var(--list-ease),visibility 0s; }
-  .project-browser[data-live][data-folded] .browser-list { transition:translate var(--list-t) var(--list-ease),clip-path var(--list-t) var(--list-ease),top var(--list-t) var(--list-ease),visibility 0s var(--list-t); }
+  .project-browser[data-live][data-folded] .browser-list { transition:translate var(--list-t) var(--list-ease),clip-path var(--list-t) var(--list-ease),visibility 0s var(--list-t); }
   .project-browser[data-intro] { --list-t:.62s; --list-ease:cubic-bezier(.6,0,.2,1); }
   /* An open detail or pane. */
   .project-browser .browser-main .drawer-inline { padding:0; }
-  .project-browser .drawer-inline>.drawer-body,.project-browser .drawer-inline>.drawer-body:has(>.dv) { height:100%; padding:var(--keep-h) 12px calc(20px + env(safe-area-inset-bottom)); }
-  .drawer-inline .drawer-h { position:sticky; top:0; z-index:3; margin:0 -12px 14px; padding:10px 12px; background:var(--paper); }
-  .drawer-inline .drawer-body:has(>.dv)>.drawer-h { position:static; margin-bottom:0; }
-  .drawer-inline .drawer-h>div:first-child { position:relative; }
-  .drawer-inline .drawer-f { margin-top:28px; padding:14px 0 0; border-top:2px solid var(--ink); }
-  .drawer-inline .drawer-f button { min-height:44px; }
-  /* The place bar sticks under the name row: a sticky offset counts from the inside of the text's top padding, which the
-     name row covers. A jump to a part counts from the top of the screen and stops under both (--bar). */
-  .project-browser .dv-in { --bar:calc(var(--keep-h) + var(--rail-h,60px)); --stick:var(--rail-h,60px); }
-  /* What opens the list. Over a scene, the line under the name: the screen's number and name at the left, the word and
-     arrow at the right. It takes a finger's height, some of it over the scene's own top margin. Before the word stands the
-     way to the stack, a link of its own laid in the line's middle column, with the logos of what the current screen is
-     built on. Over a detail the name in its place bar opens the list; over a pane, its title. */
+  .project-browser .drawer-inline>.drawer-body,.project-browser .drawer-inline>.drawer-body:has(>.dv) { height:100%; padding:var(--keep-h) 12px calc(24px + env(safe-area-inset-bottom)); }
+  .drawer-inline .drawer-h { position:relative; min-height:62px; margin:0 -12px 14px; padding:10px 112px 10px 12px; }
+  /* The first part of a detail starts under a line of its own, right under the head. */
+  .drawer-inline .drawer-body:has(>.dv:not([data-top]))>.drawer-h { margin-bottom:0; border-bottom:0; }
+  .project-browser .dv-rail { display:none; }
+  /* The way back: the button of a wide pane's head, in the same corner, floating while the text goes by under it. The
+     head leaves it room; the links a head holds (a mini project's repository) stand under it. */
+  .drawer-fab { position:absolute; right:12px; top:calc(var(--keep-h) + 12px); z-index:4; min-height:38px; padding:0 11px; border:1px solid var(--ink); background:var(--paper); color:var(--ink); font:inherit; font-size:var(--fs-small); font-weight:800; white-space:nowrap; cursor:pointer; box-shadow:0 4px 14px color-mix(in srgb,#000 16%,transparent); transition:scale var(--t-1) ease-out; -webkit-tap-highlight-color:transparent; }
+  .drawer-fab::after { content:""; position:absolute; inset:-6px -12px -6px -6px; }
+  .drawer-fab:active { scale:.95; } .drawer-fab:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  .dark .drawer-fab { box-shadow:0 4px 16px #000; }
+  .drawer-inline .drawer-h .drawer-acts { position:absolute; right:12px; top:58px; }
+  .drawer-inline .drawer-h:has(.drawer-acts>*) { min-height:108px; }
+  /* A jump to a part counts from the top of the screen and stops under the bar (--bar); what sticks in the text counts
+     from the inside of its top padding, which the bar covers. */
+  .project-browser .dv-in { --bar:var(--keep-h); --stick:0px; }
+  /* The line under the name: the screen's number and name at the left, the word and arrow that open the list at the right. It takes a finger's height, some of it over the scene's own top margin. Before the word stands the
+     one way to the stack, a link of its own laid in the line's middle column, with the logos of what the current screen is
+     built on. */
   .browser-line { order:3; flex:1 0 100%; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:10px; height:32px; }
   .browser-peek { grid-column:1/-1; grid-row:1; position:relative; display:grid; grid-template-columns:subgrid; align-items:center; min-width:0; margin:0; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .browser-peek::after { content:""; position:absolute; inset:0 -12px -8px; }
@@ -2273,18 +2277,9 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   .browser-peek-now b { overflow:hidden; text-overflow:ellipsis; font-size:var(--fs-label); font-weight:800; letter-spacing:-.02em; }
   .browser-line-stack { grid-column:2; grid-row:1; position:relative; z-index:1; align-self:center; display:flex; align-items:center; gap:7px; padding-right:11px; border-right:1px solid var(--line); font-size:var(--fs-label); font-weight:800; line-height:18px; white-space:nowrap; text-decoration:none; -webkit-tap-highlight-color:transparent; }
   .browser-line-stack::after { content:""; position:absolute; inset:-7px 0 -15px -8px; }
-  /* Over a scene the line already shows them; the list's own link does where there is no line, over a detail or a pane. */
-  .project-browser:not(:has(.drawer-inline:not(.is-leaving))) .is-stack .stack-marks { display:none; }
   .browser-peek-open { grid-column:3; display:flex; align-items:center; gap:5px; font-size:var(--fs-label); font-weight:800; }
-  .project-browser:has(.drawer-inline:not(.is-leaving)) .browser-line { display:none; }
-  .dv-where .list-arrow,.drawer-h h2 .list-arrow { display:inline-block; margin-left:6px; vertical-align:.12em; }
-  .drawer-body:has(>.dv) .drawer-h h2 .list-arrow,.drawer-body:has(>.dv) .drawer-list { display:none; }
-  .dv-list { display:block; grid-column:2; grid-row:1; align-self:stretch; min-height:44px; }
-  .drawer-list { position:absolute; inset:-6px 0; }
-  .dv-list,.drawer-list { width:100%; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  :is(.dv-list,.drawer-list):focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
-  .dv-rail>.dv-where { grid-column:2; grid-row:1; }
-  [data-list-switch][aria-expanded="true"] .list-arrow,:is(.dv-rail,.drawer-h):has([data-list-switch][aria-expanded="true"]) .list-arrow { rotate:180deg; }
+  .browser-line-stack[aria-current] { text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:5px; }
+  .browser-peek[aria-expanded="true"] .list-arrow { rotate:180deg; }
   .project-browser[data-nod] .browser-peek-open { animation:list-nod .9s ease-in-out; }
 }
 @keyframes list-nod { 0%,50%,100% { translate:0 0; } 25%,75% { translate:0 4px; } }

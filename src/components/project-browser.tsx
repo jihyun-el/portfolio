@@ -1,7 +1,6 @@
 "use client";
 
 import { NameMark } from "@/components/name-mark";
-import { ListArrow } from "@/components/list-arrow";
 import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SceneShown } from "@/lib/scene-shown";
@@ -73,7 +72,6 @@ export function ProjectBrowser({ name, role, links, projects, groups, mini, stac
   // The pane open over the scene that is no project's own: the stack, the 프로필 or the commit record. While
   // one is open its own link is the current one, and the scene under it is only framed in the list (data-under).
   const [over, setOver] = useState("");
-  const stack = over === "skills";
   const root = useRef<HTMLElement>(null);
   useAppBar(root);
   // `handed` marks a change of screen the ring has already carried, which needs no zoom of its own.
@@ -103,10 +101,10 @@ export function ProjectBrowser({ name, role, links, projects, groups, mini, stac
       if (project) setSelected(project.id);
     };
     sync();
-    window.addEventListener("hashchange", sync);
-    window.addEventListener("popstate", sync);
-    window.addEventListener("portfolio:navigate", sync);
-    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); window.removeEventListener("portfolio:navigate", sync); };
+    // A pane closed where there is no step back in the history says so itself.
+    const signs = ["hashchange", "popstate", "portfolio:navigate", "portfolio:closed"];
+    for (const sign of signs) window.addEventListener(sign, sync);
+    return () => { for (const sign of signs) window.removeEventListener(sign, sync); };
   }, [projects]);
   const choose = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -213,18 +211,20 @@ export function ProjectBrowser({ name, role, links, projects, groups, mini, stac
   });
   // A phone's bar says where the reader is in a line under the name: the screen's number and name. Pressing the line
   // opens the list. Between the two stands the way to the stack.
-  const at = stack ? -1 : selected === "mini" ? numbered.length : numbered.findIndex((item) => item.id === selected);
+  // Over the scene the line names the pane that is open, but for the stack, whose own way in the line is then marked.
+  const pane = over === "card" ? "프로필" : over === "commits" ? "개발 기록" : "";
+  const at = pane ? -1 : selected === "mini" ? numbered.length : numbered.findIndex((item) => item.id === selected);
   const lead = projects.find((item) => item.id === selected && item.head), leadGroup = lead && groups.find((item) => item.id === lead.group);
-  const now = stack ? "기술 스택" : at === numbered.length ? "미니 프로젝트" : at >= 0 ? numbered[at].name : leadGroup?.name ?? lead?.name ?? "";
+  const now = pane || (at === numbered.length ? "미니 프로젝트" : at >= 0 ? numbered[at].name : leadGroup?.name ?? lead?.name ?? "");
   // The logos of what the current screen is built on stand by every way to the stack: under the name in the rail, in
   // a strip's link and in a phone's line.
   const marks = stackMarks[selected], built = marks && `이 화면의 기술: ${marks.names.join(" · ")}`;
   const logos = marks && <span className="stack-marks" key={selected}>{marks.logos}</span>;
-  const peek = <div className="browser-line"><button type="button" className="browser-peek" data-list-switch="" aria-controls="browser-list" aria-expanded="false" aria-label={`프로젝트 목록 · 지금 ${now}`}>
+  const peek = <div className="browser-line"><button type="button" className="browser-peek" aria-controls="browser-list" aria-expanded="false" aria-label={`프로젝트 목록 · 지금 ${now}`}>
     <span className="browser-peek-now">{at >= 0 && <i className="num">{no(at)}</i>}<b>{now}</b></span>
-    <span className="browser-peek-open" aria-hidden="true">목록<ListArrow /></span>
+    <span className="browser-peek-open" aria-hidden="true">목록<svg className="list-arrow" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
   </button>
-    <a className="browser-line-stack" href="#skills" aria-label={`기술 스택${built ? ` · ${built}` : ""}`}>{logos}기술 스택</a>
+    <a className="browser-line-stack" href="#skills" aria-current={open("skills")} aria-label={`기술 스택${built ? ` · ${built}` : ""}`}>{logos}기술 스택</a>
   </div>;
   return <section className="wrap project-browser" id="about" ref={root} onClickCapture={fromCard} aria-label="소개와 대표 프로젝트">
     <noscript><style>{"html:has(.project-browser){overflow:auto}.project-browser{height:auto}.browser-scenes>article[hidden]{display:grid!important}.browser-scenes>article{min-height:700px;margin-bottom:40px}.browser-main{overflow:visible}@media(max-width:680px){.project-browser{grid-template-rows:auto auto}.project-browser>.browser-main{grid-row:2;padding-top:0}.project-browser .browser-list{position:static}}"}</style></noscript>
@@ -274,12 +274,12 @@ export function ProjectBrowser({ name, role, links, projects, groups, mini, stac
 // scrolling up brings them back, and a stop settles them all the way out or in; the detail's foot slides down out of
 // the way with them. The text area keeps its size throughout; only the bars move. A new screen or detail shows them
 // again, and so does a window that changes width, or a key that moves the focus into a bar that slid away.
-// On a phone nothing moves as the text is scrolled. The name row stays, over a scene with a line under it that says
-// where the reader is, over a detail with that detail's place bar (a pane without one keeps its head); a detail's title
-// and the ways to the next one lie in its text. The list is a panel that comes down over the screen from that line or
-// bar (any `data-list-switch`), and nothing under it moves. Pressing the line opens and folds it; so does choosing from
-// it, pressing or scrolling anything else, Escape and Back. On arrival at a scene the panel is down for a moment and
-// then folds up into the line, which nods once, so the reader sees where the list went and what brings it back.
+// On a phone nothing moves as the text is scrolled. The name row and the line under it stay, the same over a scene and
+// over a detail; a detail's title and the ways to the next one lie in its text, it has no place bar, and the way back
+// floats (src/components/drawer.tsx). The list is a panel that comes down over the screen from the line, and nothing
+// under it moves. Pressing the line opens and folds it; so does choosing from it, pressing or scrolling anything else,
+// Escape and Back. On arrival at a scene the panel is down for a moment and then folds up into the line, which nods
+// once, so the reader sees where the list went and what brings it back.
 const PHONE = "(max-width:680px)", OVER = `${PHONE}, (max-aspect-ratio:5/4)`;
 const INTRO_MS = 1600, INTRO_FOLD_MS = 620, NOD_MS = 900;
 function useAppBar(ref: { current: HTMLElement | null }) {
@@ -294,13 +294,8 @@ function useAppBar(ref: { current: HTMLElement | null }) {
     const flag = (name: string, on: boolean) => { if (on) el.dataset[name] = ""; else delete el.dataset[name]; };
     const pane = () => el.querySelector<HTMLElement>(".drawer-inline:not(.is-leaving)");
     const apply = () => { flag("collapsed", shift < 0); px("--bar-shift", shift); el.style.setProperty("--bar-hide", total ? (-shift / total).toFixed(3) : "0"); };
-    // The list comes down from under what holds its switch: a detail's place bar, a pane's head, or the name row.
-    const place = () => {
-      const here = pane(), bar = here?.querySelector(".dv-rail") ?? here?.querySelector(".drawer-h");
-      px("--list-top", bar ? bar.getBoundingClientRect().bottom - el.getBoundingClientRect().top : el.querySelector<HTMLElement>(".browser-identity")?.offsetHeight ?? 0);
-    };
-    const mark = () => { flag("folded", phone.matches && !open); for (const item of el.querySelectorAll("[data-list-switch]")) item.setAttribute("aria-expanded", String(phone.matches && open)); };
-    const setOpen = (to: boolean) => { window.clearTimeout(intro); if (open === to) return; place(); if (to) under = pane(); open = to; mark(); };
+    const mark = () => { flag("folded", phone.matches && !open); el.querySelector(".browser-peek")?.setAttribute("aria-expanded", String(phone.matches && open)); };
+    const setOpen = (to: boolean) => { window.clearTimeout(intro); if (open === to) return; if (to) under = pane(); open = to; mark(); };
     const measure = () => {
       const here = pane();
       const bar = el.querySelector<HTMLElement>(".browser-side"), name = bar?.querySelector<HTMLElement>(".browser-identity");
@@ -319,7 +314,7 @@ function useAppBar(ref: { current: HTMLElement | null }) {
       px("--rail-h", rail?.offsetHeight ?? 0);
       total = phone.matches ? 0 : Math.max(0, side - keep + (across ? head : 0)); shift = Math.max(shift, -total); apply();
       flag("bar", true); flag("ride", over.matches || across); flag("across", across);
-      // A pane that opens or closes under the list takes the bar it came down from with it.
+      // A pane that opens or closes under the list folds it.
       if (open && under !== here) setOpen(false);
       mark();
     };
@@ -345,7 +340,7 @@ function useAppBar(ref: { current: HTMLElement | null }) {
     // Back and Forward fold the phone's list. The landing's own move to the engine leaves it as the reader has it.
     const onNavigate = (event: Event) => { if (phone.matches && event.type !== "portfolio:navigate") setOpen(false); show(); };
     const inList = (event: Event) => event.target instanceof Element && !!event.target.closest(".browser-list");
-    const onSwitch = (event: Event) => event.target instanceof Element && !!event.target.closest("[data-list-switch]");
+    const onSwitch = (event: Event) => event.target instanceof Element && !!event.target.closest(".browser-peek");
     // A press inside the list during the arrival's showing keeps it down, so what was aimed at does not move away.
     const onAway = (event: Event) => {
       if (!phone.matches || !open || onSwitch(event)) return;
@@ -362,7 +357,7 @@ function useAppBar(ref: { current: HTMLElement | null }) {
       // The list goes first; the detail under it stays.
       event.stopPropagation();
       const back = document.activeElement?.closest(".browser-list"); setOpen(false);
-      if (back) [...el.querySelectorAll<HTMLElement>("[data-list-switch]")].find((item) => item.offsetParent)?.focus({ preventScroll: true });
+      if (back) el.querySelector<HTMLElement>(".browser-peek")?.focus({ preventScroll: true });
     };
     // A slid-away bar is only moved, not hidden, so a focused link in it would sit off screen.
     const onFocus = (event: FocusEvent) => { if (shift < 0 && event.target instanceof Element && event.target.closest(".browser-side,.drawer-h,.drawer-f")) show(); };
@@ -393,7 +388,7 @@ function useAppBar(ref: { current: HTMLElement | null }) {
         nod = window.setTimeout(() => { flag("intro", false); flag("nod", true); nod = window.setTimeout(() => flag("nod", false), NOD_MS); }, INTRO_FOLD_MS);
       }, INTRO_MS);
     }
-    measure(); place();
+    measure();
     // Moves are eased only once the bar stands where it starts.
     const live = requestAnimationFrame(() => requestAnimationFrame(() => flag("live", true)));
     return () => {
