@@ -81,8 +81,8 @@ export const profile: Profile = JSON.parse(fs.readFileSync(path.join(directory, 
 export const projects: Project[] = JSON.parse(fs.readFileSync(path.join(directory, "projects.json"), "utf8"));
 export const stack: Stack = JSON.parse(fs.readFileSync(path.join(directory, "stack.json"), "utf8"));
 export const stackItems = stack.sections.flatMap((section) => section.items);
-// The technologies a home screen stands on, by the screen's id, up to three of the stack's own names: a phone shows
-// their logos by the way to the stack.
+// The technologies a home screen or a mini project's detail stands on, by the screen's id or the detail's address, up
+// to three of the stack's own names: their logos stand by the way to the stack.
 export const screenStack: Record<string, string[]> = JSON.parse(fs.readFileSync(path.join(directory, "screen-stack.json"), "utf8"));
 export const stackIcon = (name: string) => stackItems.flatMap((item) => [item, ...(item.under ?? [])]).find((item) => item.name === name)?.icon;
 export const history: History = JSON.parse(fs.readFileSync(path.join(directory, "history.json"), "utf8"));

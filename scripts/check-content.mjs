@@ -102,8 +102,8 @@ if (!Array.isArray(profile.heroLines) || !profile.heroLines.length || profile.he
   if (resume.certs.some(row => row.detail && (!Array.isArray(row.detail) || !row.detail.length || row.detail.some(line => typeof line !== "string" || !line)))) throw new Error("A resume cert's detail is a list of lines");
 }
 if (!Array.isArray(profile.stats) || !profile.stats.length || profile.stats.some(key => !metricKeys.has(key))) throw new Error("Home stats need known metric keys");
-// Each home screen names up to three technologies of the stack, whose logos a phone shows by the way to it.
-const screens = [...projects.filter(project => project.home).map(project => project.id), ...cases.map(item => item.part ? item.id : item.projectId), "mini"];
+// Each home screen and each mini project names up to three technologies of the stack, whose logos stand by the way to it.
+const screens = [...projects.filter(project => project.home).map(project => project.id), ...cases.map(item => item.part ? item.id : item.projectId), "mini", ...miniProjects.map(item => `mini/${item.id}`)];
 const screenStack = JSON.parse(fs.readFileSync(path.join(content, "screen-stack.json"), "utf8"));
 if (Object.keys(screenStack).sort().join() !== [...screens].sort().join()) throw new Error(`screen-stack.json must name exactly these screens: ${screens.join(", ")}`);
 for (const [id, names] of Object.entries(screenStack)) if (!names.length || names.length > 3 || names.some(name => !technologies.has(name))) throw new Error(`screen-stack.json: ${id} needs one to three names from stack.json`);

@@ -5,5 +5,7 @@
   "app": ["Flutter", "Dart", "Supabase"],
   "pipeline": ["Python", "Gemini API"],
   "ssafy-ai-challenge": ["PyTorch", "Transformers", "Python"],
-  "mini": ["PyTorch", "ONNX Runtime", "OpenCV"]
+  "mini": ["PyTorch", "ONNX Runtime", "OpenCV"],
+  "mini/desk-assistant": ["PyTorch", "Transformers", "ONNX Runtime"],
+  "mini/mirror-pose": ["Ultralytics", "OpenCV", "FastAPI"]
 }

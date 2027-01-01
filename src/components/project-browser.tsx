@@ -65,13 +65,15 @@ const PANES = ["skills", "card", "commits"];
 export function ProjectBrowser({ name, role, links, projects, groups, mini, stackMarks, details, home }: {
   name: string; role: string; links: { label: string; url: string }[]; projects: FeaturedProject[]; groups: ProjectGroup[];
   mini: { count: number; grid: ReactNode }; details: ReactNode; home: string;
-  // The technologies each screen stands on, by the screen's id: their names and their logos.
+  // The technologies each screen and each mini's detail stands on, by its id or address: their names and their logos.
   stackMarks: Record<string, { names: string[]; logos: ReactNode }>;
 }) {
   const [selected, setSelected] = useState(projects[0].id);
   // The pane open over the scene that is no project's own: the stack, the 프로필 or the commit record. While
   // one is open its own link is the current one, and the scene under it is only framed in the list (data-under).
   const [over, setOver] = useState("");
+  // The mini project whose detail is open, by its address: the minis share one screen, each has technologies of its own.
+  const [miniDetail, setMiniDetail] = useState("");
   const root = useRef<HTMLElement>(null);
   useAppBar(root);
   // `handed` marks a change of screen the ring has already carried, which needs no zoom of its own.
@@ -96,6 +98,8 @@ export function ProjectBrowser({ name, role, links, projects, groups, mini, stac
     const sync = () => {
       const hash = decodeURIComponent(location.hash.slice(1));
       setOver(PANES.includes(hash) ? hash : "");
+      // A pane opened over a mini's detail leaves that detail's logos in place.
+      if (!PANES.includes(hash)) setMiniDetail(hash.startsWith("mini/") ? hash : "");
       if (hash === "mini" || hash.startsWith("mini/")) { setSelected("mini"); return; }
       const project = projects.find((item) => hash === item.id || item.also?.includes(hash));
       if (project) setSelected(project.id);
@@ -218,8 +222,9 @@ export function ProjectBrowser({ name, role, links, projects, groups, mini, stac
   const now = pane || (at === numbered.length ? "미니 프로젝트" : at >= 0 ? numbered[at].name : leadGroup?.name ?? lead?.name ?? "");
   // The logos of what the current screen is built on stand by every way to the stack: under the name in the rail, in
   // a strip's link and in a phone's line.
-  const marks = stackMarks[selected], built = marks && `이 화면의 기술: ${marks.names.join(" · ")}`;
-  const logos = marks && <span className="stack-marks" key={selected}>{marks.logos}</span>;
+  const standing = selected === "mini" && stackMarks[miniDetail] ? miniDetail : selected;
+  const marks = stackMarks[standing], built = marks && `이 화면의 기술: ${marks.names.join(" · ")}`;
+  const logos = marks && <span className="stack-marks" key={standing}>{marks.logos}</span>;
   const peek = <div className="browser-line"><button type="button" className="browser-peek" aria-controls="browser-list" aria-expanded="false" aria-label={`프로젝트 목록 · 지금 ${now}`}>
     <span className="browser-peek-now">{at >= 0 && <i className="num">{no(at)}</i>}<b>{now}</b></span>
     <span className="browser-peek-open" aria-hidden="true">목록<svg className="list-arrow" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>

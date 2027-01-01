@@ -80,9 +80,9 @@ button { font:inherit; color:inherit; }
 .cv { container:cv / inline-size; max-width:1180px; font-size:var(--fs-sub); }
 /* The line on top is the panel's head: each group a large mark on the left and two lines on the right — the label,
    then the value with its dates stepping back. 16px is as large as it goes; above that it reads as the figures row
-   that was taken out. The marks are in the text colour: the image is a mask over the colour (see Mark in resume.tsx).
-   Their heights differ on purpose: the SSAFY tile is a solid block and stands lowest, the thin ClassicMate monogram
-   tallest, the two language logos in between. */
+   that was taken out. The marks are in their brands' colours (see Mark in resume.tsx), and their heights differ on
+   purpose: the SSAFY tile is tall enough for its letters, the ClassicMate wordmark is long and stands low. Where the
+   panel is as narrow as a phone the monogram takes the wordmark's place and the name returns to the line. */
 .cv-meta { display:flex; flex-wrap:wrap; gap:6px 0; padding-bottom:12px; border-bottom:1px solid var(--line); }
 .cv-meta>div { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:18px 24px; column-gap:12px; row-gap:2px; align-items:center; min-width:0; }
 .cv-meta>div+div { margin-left:20px; padding-left:20px; border-left:1px solid var(--line); }
@@ -91,9 +91,10 @@ button { font:inherit; color:inherit; }
 .cv-meta-label { grid-column:2; grid-row:1; font-size:var(--fs-small); font-weight:600; line-height:18px; letter-spacing:.04em; color:var(--ink-2); }
 .cv-meta dd { grid-column:2; grid-row:2; font-size:var(--fs-body); font-weight:800; line-height:24px; letter-spacing:-.02em; white-space:nowrap; }
 .cv-meta-when { margin-left:8px; font-size:var(--fs-small); font-weight:400; letter-spacing:0; color:var(--ink-2); white-space:nowrap; }
-.cv-mark { display:block; flex:none; background:currentColor; -webkit-mask:var(--mark) center / contain no-repeat; mask:var(--mark) center / contain no-repeat; }
-.cv-mark[data-mark="ssafy"] { height:26px; width:calc(26px * var(--ratio)); }
-.cv-mark[data-mark="classicmate"] { height:38px; width:calc(38px * var(--ratio)); }
+.cv-mark { --h:34px; display:block; flex:none; height:var(--h); width:calc(var(--h) * var(--ratio)); }
+.cv-mark.is-tinted { background:#367588; -webkit-mask:var(--mark) center / contain no-repeat; mask:var(--mark) center / contain no-repeat; } .dark .cv-mark.is-tinted { background:#62a5ba; }
+.cv-mark[data-mark="classicmate-word"] { --h:20px; }
+.cv-mark[data-mark="classicmate"] { display:none; }
 .cv-meta .stack-logo { width:24px; height:24px; }
 /* Experience above the axis, education below; a year's guide runs through both bars. A name sits 3px off its bar. */
 .cv-line { display:grid; grid-template-columns:44px minmax(0,1fr); grid-template-rows:34px 24px 34px; row-gap:4px; margin:16px 0 clamp(20px,3vh,40px); }
@@ -146,6 +147,7 @@ button { font:inherit; color:inherit; }
 .cv-certs tr:has(+ .cv-cert-d) :is(th,td) { padding-bottom:2px; }
 .cv-cert-d b { font-weight:800; color:var(--ink); }
 /* Where the line on top no longer fits on one row, its groups wrap without the rules between them. */
+@container cv (min-width:520px) { .cv-named { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
 @container cv (max-width:979px) {
   .cv-meta { gap:12px 32px; }
   .cv-meta>div+div { margin-left:0; padding-left:0; border-left:0; }
@@ -159,12 +161,13 @@ button { font:inherit; color:inherit; }
 @container cv (max-width:519px) {
   .cv-meta { display:grid; gap:0; padding-bottom:0; border-bottom:0; }
   .cv-meta>div { grid-template-columns:48px minmax(0,1fr); grid-template-rows:auto; row-gap:1px; padding:10px 0; border-bottom:1px solid var(--line); }
-  .cv-meta-marks { gap:4px; }
+  .cv-meta-marks { gap:4px; width:40px; justify-content:center; }
   .cv-meta-label { font-size:var(--fs-label); }
   .cv-meta dd { font-size:var(--fs-body); line-height:22px; white-space:normal; }
   .cv-meta-when { display:block; margin-left:0; font-size:var(--fs-label); }
-  .cv-mark[data-mark="ssafy"] { height:20px; width:calc(20px * var(--ratio)); }
-  .cv-mark[data-mark="classicmate"] { height:30px; width:calc(30px * var(--ratio)); }
+  .cv-mark { --h:28px; }
+  .cv-mark[data-mark="classicmate"] { --h:30px; display:block; }
+  .cv-mark[data-mark="classicmate-word"] { display:none; }
   .cv-meta .stack-logo { width:18px; height:18px; }
   .cv-item-h { flex-direction:column; gap:2px; }
   .cv-certs .cv-cert-i { font-size:var(--fs-label); }

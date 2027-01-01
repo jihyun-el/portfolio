@@ -20,17 +20,27 @@ function Period({ from, to }: { from: string; to: string }) {
   return <span className="cv-when num"><time dateTime={from}>{shown(from)}</time> ~ <time dateTime={to}>{shown(to)}</time></span>;
 }
 
-// A logo in the line on top, in the text colour as the stack's logos are, so it follows the theme: the image is only a
-// mask. `ratio` is its width over its height. SSAFY's is its own tile with the letters cut out; ClassicMate's is the
-// monogram from the app's assets.
-const MARKS: Record<string, { src: string; ratio: number }> = {
-  ssafy: { src: "/images/mark-ssafy.png", ratio: 110 / 78 },
-  classicmate: { src: "/images/mark-classicmate.svg", ratio: 524 / 726 },
+// A logo in the line on top, in its brand's colour. `ratio` is its width over its height. SSAFY's is the coloured tile
+// from its site, drawn as it is. ClassicMate's are its wordmark and, where the panel is narrow, the monogram from the
+// app's assets; both are masks over the app's brand colour, so the dark theme can lighten it. The wordmark says the
+// name, so the line beside it leaves the name to readers that do not see the mark (see `named`).
+type MarkImage = { src: string; ratio: number; drawn?: boolean };
+const MARKS: Record<string, MarkImage & { word?: MarkImage; named?: string }> = {
+  ssafy: { src: "/images/mark-ssafy.png", ratio: 110 / 78, drawn: true },
+  classicmate: { src: "/images/mark-classicmate.svg", ratio: 524 / 726, word: { src: "/images/wordmark-classicmate.svg", ratio: 796 / 118 }, named: "ClassicMate " },
 };
+function MarkImage({ id, image }: { id: string; image: MarkImage }) {
+  const style = { "--mark": `url(${sitePath(image.src)})`, "--ratio": image.ratio } as CSSProperties;
+  return image.drawn ? <img className="cv-mark" data-mark={id} src={sitePath(image.src)} alt="" style={style} /> : <span className="cv-mark is-tinted" data-mark={id} style={style} />;
+}
 function Mark({ name }: { name?: string }) {
   const mark = name ? MARKS[name] : undefined;
   if (!mark) return null;
-  return <span className="cv-mark" data-mark={name} aria-hidden="true" style={{ "--mark": `url(${sitePath(mark.src)})`, "--ratio": mark.ratio } as CSSProperties} />;
+  return <>{mark.word && <MarkImage id={`${name}-word`} image={mark.word} />}<MarkImage id={name!} image={mark} /></>;
+}
+function Named({ mark, children }: { mark?: string; children: string }) {
+  const named = mark ? MARKS[mark]?.named : undefined;
+  return named && children.startsWith(named) ? <><span className="cv-named">{named}</span>{children.slice(named.length)}</> : children;
 }
 
 type Placed = ResumeBar & { from: string; to: string };
@@ -78,8 +88,8 @@ export function Resume() {
   return <article className="cv" aria-label="프로필">
     <dl className="cv-meta">
       {now && <div>{term("현재", <Mark name={now.mark} />)}<dd>{now.bar?.label ?? now.title}<span className="cv-meta-when"><span className="num">{shown(now.to)}</span> {now.detail}</span></dd></div>}
-      {lead && <div>{term("이전", <Mark name={lead.mark} />)}<dd>{lead.title}<span className="cv-meta-when num">{shown(lead.from)} ~ {shown(lead.to)}</span></dd></div>}
-      <div>{term("주력 언어", primary.map((language) => <Logo key={language.name} icon={language.icon} />))}<dd>{primary.map((language) => language.name).join(" · ")}</dd></div>
+      {lead && <div>{term("이전", <Mark name={lead.mark} />)}<dd><Named mark={lead.mark}>{lead.title}</Named><span className="cv-meta-when num">{shown(lead.from)} ~ {shown(lead.to)}</span></dd></div>}
+      <div>{term("주력 언어", primary.map((language) => <Logo key={language.name} icon={language.icon} color />))}<dd>{primary.map((language) => language.name).join(" · ")}</dd></div>
     </dl>
     <Timeline work={placed(experiences)} study={placed(education)} />
     <div className="cv-cols">
