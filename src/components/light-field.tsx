@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { letGo } from "@/lib/let-go";
 
 // A picture drawn in the engine's light, for the step figures: the scene puts points of light (x, y in CSS pixels of
 // the box, a size, a brightness); they are added up, blurred into a glow and coloured by their brightness on the
@@ -126,7 +127,7 @@ export function LightField({ scene, label, still = 0, onFrame, children }: { sce
     return () => {
       cancelAnimationFrame(raf); theme.disconnect(); base?.free(); half?.free(); swap?.free();
       for (const p of [points, down, blur, final]) gl.deleteProgram(p);
-      gl.deleteBuffer(quad); gl.deleteBuffer(buffer); gl.deleteVertexArray(vao); gl.deleteVertexArray(quadVao);
+      gl.deleteBuffer(quad); gl.deleteBuffer(buffer); gl.deleteVertexArray(vao); gl.deleteVertexArray(quadVao); letGo(el, gl);
     };
   }, [still]);
 

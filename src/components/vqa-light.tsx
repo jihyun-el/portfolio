@@ -10,6 +10,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { LIGHT_RADIUS, isDark } from "@/lib/glow-3d";
 import { pointerLean } from "@/lib/pointer-lean";
 import { stageGround } from "@/lib/stage-ground";
+import { letGo } from "@/lib/let-go";
 
 // VQA's 사진 확대 step drawn as the model in one structure of light (chosen 2026-10-25 from two trials): the sign's
 // 16-pixel patches stand as tiles in their real colours and stream through the vision encoder's rings into the image
@@ -375,7 +376,7 @@ export function LightFigure({ src, draw, shot, tags, label, still, fallback }: {
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf); watch.disconnect(); image.onload = null; D.dispose(); L.dispose(); F.dispose(); bloom.dispose(); composer.dispose();
-      GL.dispose(); glowTarget.dispose(); black.dispose(); spread.dispose(); inkPass.dispose(); inked.dispose(); renderer.dispose();
+      GL.dispose(); glowTarget.dispose(); black.dispose(); spread.dispose(); inkPass.dispose(); inked.dispose(); renderer.dispose(); letGo(renderer.domElement, renderer.getContext());
     };
   }, [src, shot, still]);
 

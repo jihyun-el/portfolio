@@ -868,7 +868,8 @@ body:has(.project-browser) #main-content { height:100dvh; }
 .browser-contact { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:14px; padding-inline:12px; font-size:var(--fs-label); color:var(--ink-2); }
 .browser-contact a { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .browser-contact svg { width:15px; height:15px; flex:none; }
-.browser-main { position:relative; min-width:0; min-height:0; overflow:hidden; }
+/* No scroll anchoring: as a step turns, the page stays where the reader has it. */
+.browser-main { position:relative; min-width:0; min-height:0; overflow:hidden; overflow-anchor:none; }
 .browser-scenes { height:100%; }
 .browser-scenes>article { display:grid; height:100%; min-height:0; grid-template-rows:auto minmax(0,1fr); gap:clamp(12px,2.2vh,22px); padding:clamp(16px,3vh,30px) clamp(20px,2.2vw,36px) clamp(12px,2vh,22px); background:var(--stage); color:var(--stage-ink); }
 .browser-scenes>article[hidden] { display:none; }
@@ -1112,6 +1113,12 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 }
 /* Half of a laptop screen: the numbers under the headline and the strip's long caption give way to the figure. */
 @media (max-aspect-ratio:5/4) and (min-width:681px) and (max-height:800px) {
+  /* Too short for the head, a picture and its words at once: the figure keeps a height that holds both and the scene
+     scrolls, as on a phone. */
+  .browser-main { overflow-y:auto; }
+  .browser-scenes { display:flex; flex-direction:column; height:auto; min-height:100%; }
+  .browser-scenes>article { flex:1 0 auto; height:auto; }
+  .browser-scenes>article:has(.vp,.chain3d) { grid-template-rows:auto minmax(500px,1fr); }
   .browser-side { padding-block:8px; }
   .browser-no { display:none; }
   .browser-choices a,.browser-choices a:last-child { padding-block:7px 8px; }
@@ -1223,6 +1230,8 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 .browser-figure .is-solo .pano-side { top:var(--mid,50%); }
 .browser-figure .is-solo .pano-side.is-prev { left:calc((var(--egut) - 44px) / 2); } .browser-figure .is-solo .pano-side.is-next { right:calc((var(--egut) - 44px) / 2); }
 .pano-say { position:relative; z-index:3; min-width:0; color:var(--stage-ink); }
+/* Its height glides from one stage's words to the next (src/lib/eased-turn.ts); what is not let out yet stays hidden. */
+.pano-say[data-turning] { overflow:clip; align-content:start; }
 .pano-say-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .pano-say-count { display:flex; align-items:baseline; gap:.5em; font-size:var(--fq-label); font-weight:600; letter-spacing:.08em; color:var(--soft); }
 .pano-say-count b { font-weight:900; color:var(--stage-ink); }
@@ -1328,7 +1337,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
   @keyframes vp-side { from { opacity:0; transform:translateX(var(--from)); } }
 }
 /* The words: kind and name, the line, the verdict, and a button that opens the reasons in place. */
-.vp-say { min-width:0; max-height:100%; overflow:auto; scrollbar-width:none; }
+.vp-say { position:relative; z-index:1; min-width:0; max-height:100%; overflow:auto; scrollbar-width:none; }
 .vp-count { display:flex; align-items:center; gap:.5em; font-size:var(--fq-label); font-weight:600; line-height:1.55; color:var(--soft); }
 .vp-count b { padding:.1em .45em; background:var(--stage-ink); color:var(--stage); font-weight:900; }
 .vp-count span { font-size:1.15em; font-weight:900; letter-spacing:-.02em; color:var(--stage-ink); }
@@ -1546,7 +1555,8 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 @keyframes m3-noise { 0% { transform:translate(0,0); opacity:.9; filter:blur(.35px); } 20% { transform:translate(1px,-.5px); opacity:.65; filter:blur(.7px); } 40% { transform:translate(-1px,.5px); opacity:.95; filter:blur(.25px); } 60% { transform:translate(.5px,1px); opacity:.7; filter:blur(.6px); } 80% { transform:translate(-.5px,-1px); opacity:.85; filter:blur(.45px); } }
 @media (prefers-reduced-motion:reduce) { .m3-ocrs .is-noise { animation:none; } }
 .m3[data-short] .m3-ocrs p { font-size:9.5px; max-width:15em; }
-@media (max-width:680px) { .m3 { height:380px; } }
+/* On a phone as tall as the pictures beside it in the run, so its step's words stay above the bar of steps. */
+@media (max-width:680px) { .m3 { height:260px; } }
 .vp-chart text { fill:var(--soft); font-weight:700; }
 .vp-chart .vp-chart-cap { font-size:12px; font-weight:800; }
 .vp-chart .vp-chart-tick { font-size:14px; fill:var(--stage-ink); font-weight:900; }
@@ -1943,6 +1953,7 @@ a.solution-node:hover h3,.solution-models>a:hover strong { text-decoration:under
 .dv-reach { --hollow:color-mix(in srgb,var(--ink-2) 50%,var(--ink-3)); margin-top:22px; }
 .dv-reach figcaption { font-size:12px; font-weight:900; line-height:1.5; }
 .dv-reach-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; margin-top:8px; }
+.dv-reach-controls .play-button { min-width:5.6em; }
 .dv-reach-legend { display:flex; flex-wrap:wrap; align-items:center; gap:.2em .5em; font-size:11px; font-weight:700; color:var(--ink-2); }
 .dv-fan-key { display:block; } .dv-fan-key:not(:first-child) { margin-left:.9em; }
 .dv-reach-note { margin-top:8px; font-size:12px; line-height:1.6; color:var(--ink-2); word-break:keep-all; }

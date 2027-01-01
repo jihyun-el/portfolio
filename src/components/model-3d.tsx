@@ -11,6 +11,7 @@ import { BLOOM_RADIUS, LIGHT_BLOOM, LIGHT_FALLOFF, LIGHT_RADIUS, RAMP, cloud, de
 import { stageGround } from "@/lib/stage-ground";
 import { pointerLean } from "@/lib/pointer-lean";
 import { AXIS_HI, AXIS_LO, CURSOR01, DUET, DUET_LOOP, DUET_STARTS, PIANO_GAIN, PIANO_PARTIALS, VOICE_GAIN, VOICE_HARMONICS, pianoAt, voiceAt } from "@/components/model-figures";
+import { letGo } from "@/lib/let-go";
 
 // The pitch model's step pictures drawn in the engine's 3D light (src/lib/glow-3d.ts): what the engine's stages draw
 // sound with, the waterfall of waveforms, the curtain of the moment and the pitch distribution's bars of light, are
@@ -142,7 +143,7 @@ export function GlowFigure({ make, shot, tags, label, still }: { make: (kit: Kit
       });
     };
     raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); watch.disconnect(); specks.dispose(); made.dispose(); bloom.dispose(); output.dispose(); ramp.dispose(); composer.dispose(); map.dispose(); renderer.dispose(); };
+    return () => { cancelAnimationFrame(raf); watch.disconnect(); specks.dispose(); made.dispose(); bloom.dispose(); output.dispose(); ramp.dispose(); composer.dispose(); map.dispose(); renderer.dispose(); letGo(renderer.domElement, renderer.getContext()); };
   }, [make, shot, still]);
 
   return <div className="lf" ref={box}>

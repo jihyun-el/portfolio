@@ -6,6 +6,7 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { ModelAnatomy } from "@/components/vqa-anatomy";
+import { letGo } from "@/lib/let-go";
 
 // Where each step of the VQA contest changed the team's model, drawn in dots and ink in a shallow 3D that turns slowly;
 // what the step changed glows. A step is two panels of one frame side by side, before and after, as papers show a
@@ -720,7 +721,7 @@ export function VqaModel3D({ stage, photo, fallback }: { stage: ModelStage; phot
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf); theme.disconnect(); watch.disconnect(); image.onload = null;
-      C.dispose(); texture.dispose(); photoMat.dispose(); plane.dispose(); renderer.dispose(); renderer.domElement.remove(); overlay.replaceChildren();
+      C.dispose(); texture.dispose(); photoMat.dispose(); plane.dispose(); renderer.dispose(); renderer.domElement.remove(); letGo(renderer.domElement, renderer.getContext()); overlay.replaceChildren();
     };
   }, [stage, photo]);
   return <div className="m3" ref={host} role="img" aria-label={ARIA[stage]}>

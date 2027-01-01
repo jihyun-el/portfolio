@@ -5,6 +5,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useRef, us
 import { setSceneStep } from "@/lib/scene-step";
 import { useSceneLeave } from "@/lib/scene-shown";
 import { useSceneMiddle } from "@/lib/scene-middle";
+import { useEasedTurn } from "@/lib/eased-turn";
 
 // The frame the home figures share once a screen is told one step at a time: on the left what the step is, whose it
 // is, its one line, its verdict and its reasons (open at first, folded on demand); on the right its picture; the
@@ -79,11 +80,12 @@ export type StepPart<P> = { name: string; Part: (props: P & { open: (part: numbe
 export function StepParts<P extends object>({ parts, props, label, scene, project }: { parts: StepPart<P>[]; props: P; label: string; scene?: string; project?: string }) {
   // `way` is the side a step's words come in from: the right for a later step, the left for an earlier one.
   const [{ current, way }, setStep] = useState({ current: 0, way: "" }), [visit, setVisit] = useState(0);
-  const setCurrent = useCallback((to: number) => setStep((now) => ({ current: to, way: to > now.current ? "next" : to < now.current ? "prev" : now.way })), []);
   const root = useRef<HTMLDivElement>(null), nav = useRef<HTMLOListElement>(null), press = useRef<number | null>(null), turned = useRef(false), stage = useRef<HTMLDivElement>(null);
+  const note = useEasedTurn(stage, current);
+  const setCurrent = useCallback((to: number) => { note(); setStep((now) => ({ current: to, way: to > now.current ? "next" : to < now.current ? "prev" : now.way })); }, [note]);
   useSceneMiddle(stage);
   const count = parts.length;
-  const go = useCallback((step: number) => setStep((now) => ({ current: (now.current + step + count) % count, way: step > 0 ? "next" : "prev" })), [count]);
+  const go = useCallback((step: number) => { note(); setStep((now) => ({ current: (now.current + step + count) % count, way: step > 0 ? "next" : "prev" })); }, [count, note]);
   useEffect(() => { if (scene) setSceneStep(scene, String(current).padStart(2, "0")); }, [scene, current]);
   // Leaving the screen sends it back to its first step, with the step's picture drawn afresh.
   useSceneLeave(() => { setStep({ current: 0, way: "" }); setVisit((n) => n + 1); if (nav.current) nav.current.scrollLeft = 0; });

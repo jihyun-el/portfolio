@@ -21,6 +21,7 @@ import { MOVE_MS, type RingPlace } from "@/lib/engine-move";
 import HALT from "@/lib/halt-run.json";
 import { setSceneStep } from "@/lib/scene-step";
 import { SceneShown, useSceneLeave } from "@/lib/scene-shown";
+import { useEasedHeight } from "@/lib/eased-turn";
 import { useSceneMiddle } from "@/lib/scene-middle";
 
 // Every stage is a group in one world seen by one camera. A stage draws in its own coordinates, as it did when it
@@ -771,6 +772,7 @@ export function SignalChain3D({ title = "소리가 들어와 반주가 되기까
   const wideRef = useRef(wide), actsBox = useRef<HTMLDivElement>(null), sayBox = useRef<HTMLDivElement>(null), numbers = useRef<(HTMLElement | null)[]>([]), stripBox = useRef<HTMLDivElement>(null), clocksRef = useRef(false), pick = useRef<(x: number, y: number) => number>(() => 0), press = useRef<{ x: number; y: number } | null>(null);
   // The frame loop reads the shot once the view has been laid out for it.
   useLayoutEffect(() => { wideRef.current = wide; }, [wide]);
+  useEasedHeight(sayBox, `${current}${wide}`);
   useEffect(() => {
     if (!solo) return;
     const query = window.matchMedia(ROOMY), onChange = () => { setRoomy(query.matches); if (!query.matches) setWide(false); };
