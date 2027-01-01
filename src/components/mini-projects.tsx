@@ -1,13 +1,13 @@
 import type { ComponentType } from "react";
 import Link from "next/link";
-import { getMiniBody, miniProjects, type MiniProject } from "@/lib/content";
+import { getMiniBody, miniProjects, sitePath, type MiniProject } from "@/lib/content";
 import { MarkdownWithFigures } from "@/components/project-detail";
 import { MaskThumb } from "@/components/mask-threshold";
 import { MirrorPoseThumb } from "@/components/mirror-pose-figure";
 import { ProjectLinks } from "@/components/project-links";
 
 // Card pictures, by the `thumb` name in content/mini-projects.json.
-const thumbs: Record<string, ComponentType> = { "desk-assistant": () => <MaskThumb count />, "mirror-pose": MirrorPoseThumb };
+const thumbs: Record<string, ComponentType> = { "desk-assistant": () => <MaskThumb count />, "mirror-pose": () => <MirrorPoseThumb picture={sitePath("/images/mini-mirror-scene.jpg")} /> };
 
 export const miniTag = (item: MiniProject) => [item.period, item.program, item.role].filter(Boolean).join(" · ");
 

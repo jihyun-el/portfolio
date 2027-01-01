@@ -63,7 +63,7 @@ export function HomePage({ role, at }: { role: string; at: string }) {
   // with the unit or under the card they belong to.
   const miniPictures: Record<string, Pick<ComponentProps<typeof DetailPanel>, "kind" | "top" | "intros" | "unitFigures">> = {
     "desk-assistant": { kind: "mini-mask", top: <MaskCase />, unitFigures: { "mask-unit-threshold": <MaskThreshold /> } },
-    "mirror-pose": { kind: "mini", top: <MirrorPoseFigure />, intros: { "mirror-single-camera-stereo": <MirrorIdeaSteps />, "mirror-vanishing-relation": <MirrorVanishing /> } },
+    "mirror-pose": { kind: "mini", top: <MirrorPoseFigure picture={sitePath("/images/mini-mirror-scene.jpg")} />, intros: { "mirror-single-camera-stereo": <MirrorIdeaSteps />, "mirror-vanishing-relation": <MirrorVanishing /> } },
   };
   const routes: Record<string, string> = { "classicmate#io-contract": "classicmate/engine" };
   const panels: DrawerPanel[] = [

@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { contracts, getProjectBody, metrics, type Project } from "@/lib/content";
+import { contracts, getProjectBody, metrics, sitePath, type Project } from "@/lib/content";
 import { comparison } from "@/lib/showcase";
 import { Markdown } from "@/components/markdown";
 import { EnginePerformance, MirrorIdeaFlow, OwnershipFlow, PipelineFlow, VqaProgress } from "@/components/project-figures";
@@ -26,7 +26,7 @@ const inlineFigures: Record<string, ReactNode> = {
   "mask-case": <MaskCase />,
   "mask-threshold": <MaskThreshold />,
   "mirror-idea": <MirrorIdeaFlow />,
-  "mirror-pose": <MirrorPoseFigure />,
+  "mirror-pose": <MirrorPoseFigure picture={sitePath("/images/mini-mirror-scene.jpg")} />,
   "mirror-vanish": <MirrorVanishing />,
 };
 

@@ -122,7 +122,7 @@ function Mark({ kind, sign }: { kind: "model" | "app" | "pipeline" | "vqa"; sign
 }
 
 export function DetailSymbol({ kind, lit, entry = null, hover = null, empty, related = [], assets, onPick, onHover }: { kind: SymbolKind; lit: string | null; entry?: string | null; hover?: string | null; empty?: string[]; related?: string[]; assets: SymbolAssets } & Pick) {
-  if (kind === "mini") return <div className="sy-mini" aria-hidden="true"><MirrorPoseThumb /></div>;
+  if (kind === "mini") return <div className="sy-mini" aria-hidden="true"><MirrorPoseThumb picture={`${assets.base}/images/mini-mirror-scene.jpg`} /></div>;
   if (kind === "mini-mask") return <div className="sy-mini" aria-hidden="true"><MaskThumb /></div>;
   if (kind === "engine") return <svg className="sy" viewBox="0 0 240 136" aria-hidden="true"><EngineRing lit={lit} entry={entry} hover={hover} empty={empty} onPick={onPick} onHover={onHover} /></svg>;
   if (kind !== "classicmate") return <Mark kind={kind} sign={assets.sign} />;

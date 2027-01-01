@@ -37,6 +37,12 @@ const BEYOND = [onFloor(wall, -1.4), onFloor(wall + 2.6, -1.4), onFloor(wall + 2
 const MIRROR = [onFloor(wall, 0.75), onFloor(wall, 3.95), onFloor(wall, 3.95, FLOOR + TALL + 0.3), onFloor(wall, 0.75, FLOOR + TALL + 0.3)];
 // What the view keeps in frame; the floor runs past the edges.
 const SUBJECT = [...MIRROR, ...JOINTS, ...GHOSTS, CAMERA, TWIN];
+
+// The photo standing in the scene where the lens throws it, SHOT in front of the camera: a line from the camera to a joint
+// crosses it where the joint was found. FOCAL (px) was fitted to the 34 joints found on the photo.
+const SHOT = 1.3, FOCAL = 2916.5;
+const SHEET = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]): V3 => [(x - 0.5) * sample.image[0] / FOCAL * SHOT, SHOT, (0.5 - y) * sample.image[1] / FOCAL * SHOT]);
+const onSheet = (p: V3) => along(CAMERA, p, SHOT / p[1]);
 const CENTER = mean(SUBJECT);
 
 // A view of the scene turned by `yaw` and tilted down by `pitch` (degrees), one unit to one pixel at the centre.
@@ -54,9 +60,10 @@ function lens(yaw: number, pitch: number) {
 
 // The opening view looks along the mirror, so the room sits on the left and its reflection on the right.
 const W = 423, H = 302, PHOTO = 0.1;
-const YAW = 4, PITCH = 22, SWAY = 9, PERIOD = 14;
+// It looks down far enough for the standing photo to leave the person clear.
+const OPEN = { yaw: 14, pitch: 36 }, SWAY = 9, PERIOD = 14;
 type Margin = { side: number; top: number; foot: number };
-const NAMED: Margin = { side: 44, top: 24, foot: 36 }, BARE: Margin = { side: 18, top: 14, foot: 14 };
+const NAMED: Margin = { side: 28, top: 20, foot: 28 }, BARE: Margin = { side: 18, top: 14, foot: 14 };
 
 function Person({ points, radius }: { points: V2[]; radius: number }) {
   const head = mean(points.slice(0, 5)), neck = mean([points[5], points[6]]);
@@ -79,33 +86,52 @@ function Camera({ at, className }: { at: V2; className: string }) {
   return <g className={className} transform={`translate(${at[0]} ${at[1]})`}><rect x={-10} y={-6.5} width={20} height={13} rx={2.5} /><rect x={-4} y={-9.5} width={8} height={3.5} rx={1} /><circle r={3.6} /></g>;
 }
 
-// The room, the mirror and the reflection behind it, drawn for one viewing angle. Whatever the angle,
-// the people, the mirror and both cameras fill the pane.
-function Scene({ yaw, pitch, selected, onSelect, margin, named }: { yaw: number; pitch: number; selected: number; onSelect?: (joint: number) => void; margin: Margin; named: boolean }) {
+// One viewing angle fitted to the pane: whatever the angle, the people, the mirror and both cameras (and the photo, when it
+// stands there) fill it.
+function view(yaw: number, pitch: number, margin: Margin, subject: V3[]) {
   const eye = lens(yaw, pitch);
-  const framed = SUBJECT.map(eye.place);
+  const framed = subject.map(eye.place);
   const span = (k: number) => [Math.min(...framed.map((p) => p[k])), Math.max(...framed.map((p) => p[k]))];
   const [left, right] = span(0), [top, bottom] = span(1);
   const zoom = Math.min((W - 2 * margin.side) / (right - left), (H - margin.top - margin.foot) / (bottom - top));
   const ox = W / 2 - zoom * (left + right) / 2, oy = (margin.top + H - margin.foot) / 2 - zoom * (top + bottom) / 2;
   const place = (p: V3): V2 => { const [x, y] = eye.place(p); return [ox + zoom * x, oy + zoom * y]; };
-  const path = (points: V3[], close = false) => points.map(place).map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("") + (close ? "Z" : "");
+  return { eye, zoom, place };
+}
+type View = ReturnType<typeof view>;
+const route = (place: View["place"], points: V3[], close = false) => points.map(place).map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("") + (close ? "Z" : "");
+const underFeet = (place: View["place"], points: V3[]): V2 => { const [x, y] = place([...mean([points[15], points[16]]).slice(0, 2), FLOOR] as V3); return [x, y + 17]; };
+
+// The matrix that lays a w x h picture onto four points (its corners from the top left, clockwise).
+function laidOn(w: number, h: number, to: V2[]) {
+  const rows = [[0, 0], [w, 0], [w, h], [0, h]].flatMap(([x, y], i) => { const [u, v] = to[i]; return [[x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]]; });
+  for (let i = 0; i < 8; i++) {
+    let best = i;
+    for (let k = i + 1; k < 8; k++) if (Math.abs(rows[k][i]) > Math.abs(rows[best][i])) best = k;
+    [rows[i], rows[best]] = [rows[best], rows[i]];
+    for (let k = 0; k < 8; k++) if (k !== i) { const m = rows[k][i] / rows[i][i]; for (let c = i; c < 9; c++) rows[k][c] -= m * rows[i][c]; }
+  }
+  const [a, b, c, d, e, f, g, i] = rows.map((row, k) => row[8] / row[k]);
+  return `matrix3d(${[a, d, 0, g, b, e, 0, i, 0, 0, 1, 0, c, f, 0, 1].map((n) => n.toFixed(9)).join(",")})`;
+}
+
+// The room, the mirror and the reflection behind it, drawn for one viewing angle. The floor goes under this, the photo and
+// what lies over it (the camera, the names) go on top.
+function Scene({ seen, selected, onSelect }: { seen: View; selected: number; onSelect?: (joint: number) => void }) {
+  const { eye, zoom, place } = seen;
+  const path = (points: V3[], close = false) => route(place, points, close);
   const headSize = (points: V3[]) => HEAD * TALL * zoom * eye.scale(mean(points.slice(0, 5)));
 
   const joint = JOINTS[selected], ghost = GHOSTS[selected];
   const bounce = along(CAMERA, ghost, D / dot(N, ghost));   // where the camera's line to the mirror image meets the mirror
   const real = JOINTS.map(place), ghosts = GHOSTS.map(place);
-  const atFeet = (points: V3[]): V2 => { const [x, y] = place([...mean([points[15], points[16]]).slice(0, 2), FLOOR] as V3); return [x, y + 17]; };
-  const mirrorTop = place(along(MIRROR[3], MIRROR[2], 0.5));
-  const cam = place(CAMERA), twin = place(TWIN);
+  const twin = place(TWIN);
 
   // Painted far to near: whichever side of the mirror is farther from the viewer goes under the mirror.
   const room = <g key="room">
     <path className="mp-ray" d={path([CAMERA, joint])} />
     <path className="mp-ray" d={path([CAMERA, bounce, joint])} />
     <g className="mp-real"><Person points={real} radius={headSize(JOINTS)} /></g>
-    <path className="mp-stand" d={path([CAMERA, [0, 0, FLOOR]])} />
-    <Camera at={cam} className="mp-cam" />
   </g>;
   const reflection = <g key="reflection">
     <g className="mp-ghost"><Person points={ghosts} radius={headSize(GHOSTS)} /></g>
@@ -118,18 +144,32 @@ function Scene({ yaw, pitch, selected, onSelect, margin, named }: { yaw: number;
   const roomIsNear = eye.depth(onFloor(wall - 1, 2)) < eye.depth(onFloor(wall + 1, 2));
 
   return <>
-    <path className="mp-floor" d={path(ROOM, true)} />
-    <path className="mp-floor virtual" d={path(BEYOND, true)} />
     {roomIsNear ? [reflection, glass, room] : [room, glass, reflection]}
     <g className="mp-ghost"><Dots points={ghosts} selected={selected} onSelect={onSelect} /></g>
     <g className="mp-real"><Dots points={real} selected={selected} onSelect={onSelect} /></g>
-    {named && <>
-      <text className="mp-label" x={atFeet(JOINTS)[0]} y={atFeet(JOINTS)[1]}>실제</text>
-      <text className="mp-label" x={atFeet(GHOSTS)[0]} y={atFeet(GHOSTS)[1]}>거울상</text>
-      <text className="mp-label" x={mirrorTop[0]} y={mirrorTop[1] - 7}>거울</text>
-      <text className="mp-label" x={cam[0]} y={cam[1] + 24}>카메라</text>
-      <text className="mp-label" x={twin[0]} y={twin[1] + 24}>거울 속 카메라</text>
-    </>}
+  </>;
+}
+
+function Floor({ place }: { place: View["place"] }) {
+  return <><path className="mp-floor" d={route(place, ROOM, true)} /><path className="mp-floor virtual" d={route(place, BEYOND, true)} /></>;
+}
+
+// What lies over the standing photo: its edge, the lines from the camera to its corners and through the two places the joint
+// was found, the camera and the names.
+function Front({ place, selected, named }: { place: View["place"]; selected: number; named: boolean }) {
+  const marks = [JOINTS[selected], GHOSTS[selected]].map(onSheet), cam = place(CAMERA), twin = place(TWIN);
+  const top = place(along(MIRROR[3], MIRROR[2], 0.5)), real = underFeet(place, JOINTS), ghost = underFeet(place, GHOSTS);
+  return <>
+    <path className="mp-sheet" d={route(place, SHEET, true)} />
+    {[...SHEET, [0, 0, FLOOR] as V3].map((p, i) => <path key={i} className="mp-stand" d={route(place, [CAMERA, p])} />)}
+    {marks.map((p, i) => <path key={i} className="mp-ray" d={route(place, [CAMERA, p])} />)}
+    {marks.map(place).map(([x, y], i) => <circle key={i} className="mp-dot on" cx={x} cy={y} r={3.6} />)}
+    <Camera at={cam} className="mp-cam" />
+    {named && <><text className="mp-label" x={real[0]} y={real[1]}>실제</text>
+    <text className="mp-label" x={ghost[0]} y={ghost[1]}>거울상</text>
+    <text className="mp-label" x={top[0]} y={top[1] - 7}>거울</text>
+    <text className="mp-label" x={cam[0]} y={cam[1] + 21}>카메라</text>
+    <text className="mp-label" x={twin[0]} y={twin[1] + 24}>거울 속 카메라</text></>}
   </>;
 }
 
@@ -201,15 +241,43 @@ function Fan({ width, stretch, pad, className }: { width: number; stretch: numbe
     </svg>;
 }
 
-// A still of the scene for the card on the home page.
-export function MirrorPoseThumb() {
-  return <svg className="mirror-thumb" viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><Scene yaw={YAW} pitch={PITCH} selected={WRIST} margin={BARE} named={false} /></svg>;
+// The scene in its layers: the floor, the people and the mirror, the photo, and what lies over it. The photo is laid in by the
+// size the layers are shown at, so it keeps to its drawn edge at any size.
+function Layers({ seen, selected, picture, named = false, onSelect }: { seen: View; selected: number; picture: string; named?: boolean; onSelect?: (joint: number) => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [fit, setFit] = useState<V3 | null>(null);   // the drawing's scale on screen and where its corner falls
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const watch = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect, k = Math.min(width / W, height / H);
+      setFit([k, (width - W * k) / 2, (height - H * k) / 2]);
+    });
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
+  const { eye, place } = seen, box = `0 0 ${W} ${H}`;
+  const behind = eye.depth([0, SHOT, 0]) > eye.depth(mean(JOINTS));   // seen from the far side, the photo goes under the people
+  return <span ref={ref} className="mirror-layers">
+    <svg viewBox={box}><Floor place={place} /></svg>
+    <svg viewBox={box} className="mirror-people"><Scene seen={seen} selected={selected} onSelect={onSelect} /></svg>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img className="mirror-sheet" data-behind={behind ? "" : undefined} src={picture} alt="" draggable={false} style={fit ? { transform: laidOn(W, H, SHEET.map(place).map(([x, y]): V2 => [fit[1] + x * fit[0], fit[2] + y * fit[0]])) } : { visibility: "hidden" }} />
+    <svg viewBox={box} className="mirror-front"><Front place={place} selected={selected} named={named} /></svg>
+  </span>;
 }
 
-export function MirrorPoseFigure() {
+// A still of the scene, for the card on the home page and the symbol beside the detail.
+const STILL = view(OPEN.yaw, OPEN.pitch, BARE, [...SUBJECT, ...SHEET]);
+export function MirrorPoseThumb({ picture }: { picture: string }) {
+  return <span className="mirror-thumb" aria-hidden="true"><Layers seen={STILL} selected={WRIST} picture={picture} /></span>;
+}
+
+// `picture` stands for the sample photo: a mannequin set on the same joints and drawn from the same camera.
+export function MirrorPoseFigure({ picture }: { picture: string }) {
   const [selected, setSelected] = useState(WRIST);
-  const [view, setView] = useState({ yaw: YAW, pitch: PITCH });
-  const paneRef = useRef<SVGSVGElement>(null);
+  const [angle, setAngle] = useState(OPEN);
+  const paneRef = useRef<HTMLDivElement>(null);
   const drag = useRef<V2 | null>(null);
   const touched = useRef(false);
 
@@ -222,7 +290,7 @@ export function MirrorPoseFigure() {
     const tick = (now: number) => {
       frame = 0;
       if (touched.current || !visible) return;
-      setView((v) => ({ ...v, yaw: YAW + SWAY * Math.sin((now - start) / 1000 * 2 * Math.PI / PERIOD) }));
+      setAngle((v) => ({ ...v, yaw: OPEN.yaw + SWAY * Math.sin((now - start) / 1000 * 2 * Math.PI / PERIOD) }));
       frame = requestAnimationFrame(tick);
     };
     const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !frame) frame = requestAnimationFrame(tick); });
@@ -231,27 +299,30 @@ export function MirrorPoseFigure() {
   }, []);
 
   // Dragging turns the scene: sideways all the way round, up and down between eye level and straight above.
-  const down = (event: PointerEvent<SVGSVGElement>) => { touched.current = true; drag.current = [event.clientX, event.clientY]; event.currentTarget.setPointerCapture(event.pointerId); };
-  const move = (event: PointerEvent<SVGSVGElement>) => {
+  const down = (event: PointerEvent<HTMLDivElement>) => { touched.current = true; drag.current = [event.clientX, event.clientY]; event.currentTarget.setPointerCapture(event.pointerId); };
+  const move = (event: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
     const dx = event.clientX - drag.current[0], dy = event.clientY - drag.current[1];
     drag.current = [event.clientX, event.clientY];
     // A finger moving up or down scrolls the page, so only the mouse tilts the view.
-    setView((v) => ({ yaw: v.yaw + dx * 0.45, pitch: event.pointerType === "mouse" ? Math.min(88, Math.max(0, v.pitch + dy * 0.35)) : v.pitch }));
+    setAngle((v) => ({ yaw: v.yaw + dx * 0.45, pitch: event.pointerType === "mouse" ? Math.min(88, Math.max(0, v.pitch + dy * 0.35)) : v.pitch }));
   };
   const release = () => { drag.current = null; };
-  const reset = () => { touched.current = true; setView({ yaw: YAW, pitch: PITCH }); };
+  const reset = () => { touched.current = true; setAngle(OPEN); };
 
   const photo = (points: number[][]) => points.map(([x, y]): V2 => [x * PHOTO, y * PHOTO]);
   const real2 = photo(sample.real2d), ghost2 = photo(sample.mirror2d);
   const tall2 = (points: V2[]) => Math.max(...points.map((p) => p[1])) - Math.min(...points.map((p) => p[1]));
   const below = (points: V2[]): V2 => [mean(points)[0], Math.max(...points.map((p) => p[1])) + 20];
 
+  const seen = view(angle.yaw, angle.pitch, NAMED, [...SUBJECT, ...SHEET]);
+
   return <figure className="mirror-figure">
     <div className="mirror-panes">
       <div className="mirror-pane is-photo">
-        <p><b>사진 한 장</b><span>실제와 거울상이 함께 찍힘</span></p>
-        <svg viewBox={`0 0 ${sample.image[0] * PHOTO} ${sample.image[1] * PHOTO}`} role="img" aria-label="사진 한 장 안에서 찾은 실제 사람의 관절과 거울상의 관절">
+        <p><b>사진 한 장</b><span>촬영 장면을 재현한 그림</span></p>
+        <svg viewBox={`0 0 ${sample.image[0] * PHOTO} ${sample.image[1] * PHOTO}`} role="img" aria-label="거울 앞에 앉은 사람을 찍은 사진 장면. 실제 사람과 거울상에서 찾은 관절이 그 위에 표시된다">
+          <image href={picture} width={sample.image[0] * PHOTO} height={sample.image[1] * PHOTO} />
           <line className="mp-ray virtual" x1={real2[selected][0]} y1={real2[selected][1]} x2={ghost2[selected][0]} y2={ghost2[selected][1]} />
           <g className="mp-ghost"><Person points={ghost2} radius={HEAD * tall2(ghost2)} /><Dots points={ghost2} selected={selected} onSelect={setSelected} /></g>
           <g className="mp-real"><Person points={real2} radius={HEAD * tall2(real2)} /><Dots points={real2} selected={selected} onSelect={setSelected} /></g>
@@ -261,10 +332,10 @@ export function MirrorPoseFigure() {
       </div>
       <div className="mirror-pane is-space">
         <p><b>복원한 3D</b><span>끌어서 돌리기 · 두 번 누르면 처음 각도</span></p>
-        <svg ref={paneRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="카메라, 거울, 실제 사람과 거울상을 3D로 놓은 그림. 카메라와 거울 속 카메라에서 나온 두 시선이 고른 관절에서 만난다."
+        <div ref={paneRef} className="mirror-stage" role="img" aria-label="카메라, 거울, 실제 사람과 거울상을 3D로 놓은 그림. 카메라 앞에 사진이 서 있고, 카메라에서 나온 시선이 사진 속 관절을 지나 3D 관절로 간다. 카메라와 거울 속 카메라에서 나온 두 시선이 고른 관절에서 만난다."
           onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onDoubleClick={reset}>
-          <Scene yaw={view.yaw} pitch={view.pitch} selected={selected} onSelect={setSelected} margin={NAMED} named />
-        </svg>
+          <Layers seen={seen} selected={selected} picture={picture} named onSelect={setSelected} />
+        </div>
       </div>
     </div>
     <p className="mirror-status" aria-live="polite"><b>{NAMES[selected]}</b> 카메라가 관절을 본 시선과 거울에 비친 관절을 본 시선이 만나는 곳이 이 관절의 3D 위치다.</p>
